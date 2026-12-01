@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@theme {
+  --color-aji: #9b2c1f;
+  --color-aji-oscuro: #6e1e15;
+  --color-amarillo: #f2a900;
+  --color-huacatay: #2f5d3a;
+  --color-huacatay-oscuro: #244a2e;
+  --color-crema: #fff8ec;
+  --color-arena: #ebddc3;
+  --color-cafe: #2b1d16;
+}
+
+@theme inline {
+  --font-titulo: var(--font-fraunces), serif;
+  --font-sans: var(--font-source-sans), sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-crema font-sans text-lg text-cafe;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-titulo font-bold;
+  }
+
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
