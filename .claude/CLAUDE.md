@@ -22,7 +22,7 @@ recepción y administración.
 |---|---|
 | Frontend | React con Next.js (renderizado en servidor), TypeScript estricto |
 | Interfaz | Tailwind CSS + shadcn/ui |
-| Backend | Laravel 13 + PHP 8.5, API REST bajo `/v1` |
+| Backend | Laravel 13 + PHP 8.3 o superior, API REST bajo `/v1` |
 | Autenticación | Laravel Sanctum |
 | Base de datos | SQLite (desarrollo) → MySQL 8 (después) |
 | Esquema | Solo migraciones de Laravel |
@@ -65,7 +65,7 @@ botón "Pagar" aún no cobra.
   `Service`, `Modules/`).
 
 ## Cómo ejecutar
-Requiere PHP 8.5 (con SQLite) y Node.js 22.
+Requiere PHP 8.3 o superior (con SQLite) y Node.js 22.
 
 ```bash
 cd backend

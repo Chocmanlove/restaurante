@@ -59,3 +59,4 @@ Lo terminado, con lo más reciente arriba. Lo pendiente está en [plan.md](plan.
 | 2026-11-30 | Anticipación de la reserva: de 2 horas a 30 días |
 | 2026-11-30 | La web reenvía `/v1` y `/sanctum` a Laravel: mismo dominio, sin CORS |
 | 2026-11-30 | No se instala Laravel Boost (dependencia no aprobada) |
+| 2026-11-30 | Compatibilidad con PHP 8.3: `platform` en Composer y Symfony 7.4 (sin pruebas ejecutadas, a pedido del usuario) |
