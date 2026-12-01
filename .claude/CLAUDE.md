@@ -36,6 +36,10 @@ recepción y administración.
 | Crema (fondo) | `#FFF8EC` |
 | Café (texto) | `#2B1D16` |
 
+## Estilo visual
+Moderno y sin aspecto cuadrado: secciones con esquinas amplias, botones en píldora, tarjetas con
+`shadow-suave` y formas curvas decorativas hechas con CSS. Solo tema claro.
+
 ## Reglas del negocio
 Ver [diseno/modelo-datos.md](diseno/modelo-datos.md). Reservar exige cuenta, no hay adelanto y el
 botón "Pagar" aún no cobra.
@@ -60,6 +64,25 @@ botón "Pagar" aún no cobra.
   `ReservaService`. Los sufijos y carpetas de la arquitectura se mantienen (`Controller`,
   `Service`, `Modules/`).
 
+## Cómo ejecutar
+Requiere PHP 8.5 (con SQLite) y Node.js 22.
+
+```bash
+cd backend
+composer install          # la primera vez, definir SEMILLA_CONTRASENA en .env y ejecutar:
+composer setup
+composer dev              # API en http://localhost:8000
+
+cd frontend
+npm install
+npm run dev               # web en http://localhost:3000
+```
+
+Cuentas de prueba (solo desarrollo): `admin@rinconcriollo.test` y
+`recepcion@rinconcriollo.test`, con la contraseña de `SEMILLA_CONTRASENA`.
+Los correos se escriben en `backend/storage/logs/laravel.log`.
+Verificación: `composer check` (backend) y `npm run lint && npm run build` (frontend).
+
 ## Arquitectura backend: [Laravel] Module-based
 Modelo de referencia: `d:\Personal\Taniguchi\2026\taninoti\.claude\diseno\arquitectura-laravel.md`.
 Aquí no aplican la sincronización, el multiidioma ni los nombres en inglés.
@@ -82,8 +105,9 @@ backend/app/
 └── Providers/ModuleServiceProvider.php
 ```
 
-Módulos previstos: `Autenticacion`, `Mesas`, `Reservas`, `Carta`, `Administracion`.
-Las carpetas que un módulo no necesita no se crean.
+Módulos: `Autenticacion`, `Mesas`, `Reservas`, `Carta`, `Postulaciones`, `Administracion`.
+Las carpetas que un módulo no necesita no se crean. Las tablas que solo se administran se
+declaran como un `RecursoCrud` en `Admin/` del módulo (motor en `Core/Crud`).
 
 - Controller: recibe la petición validada, llama al servicio y devuelve `ApiResponse`.
 - Service: lógica de negocio y transacciones; no conoce HTTP ni escribe consultas.
@@ -104,7 +128,9 @@ frontend/src/
 ├── shared/          # components, hooks, models, utils
 ├── features/
 │   └── [feature]/   # pages, components, services, models, hooks
-├── layout/          # main-layout, auth-layout, header, sidebar, footer
+├── layout/          # main-layout, header, footer
+├── components/ui/   # componentes generados por shadcn/ui
+├── lib/             # utilidades de shadcn/ui
 └── styles/
 ```
 

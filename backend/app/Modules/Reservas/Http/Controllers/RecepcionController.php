@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Reservas\Http\Controllers;
+
+use App\Core\Responses\ApiResponse;
+use App\Modules\Reservas\Contracts\ReservaServiceInterface;
+use App\Modules\Reservas\DTOs\DatosReserva;
+use App\Modules\Reservas\Http\Requests\DatosReservaRules;
+use App\Modules\Reservas\Mappers\ReservaMapper;
+use App\Modules\Reservas\Models\EstadoReserva;
+use App\Modules\Reservas\Services\RecepcionService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+final class RecepcionController
+{
+    public function __construct(
+        private readonly RecepcionService $recepcion,
+        private readonly ReservaServiceInterface $reservas,
+    ) {}
+
+    public function turnos(): JsonResponse
+    {
+        return ApiResponse::exito($this->recepcion->turnos());
+    }
+
+    public function listar(Request $request): JsonResponse
+    {
+        $datos = $request->validate([
+            'fecha' => ['required', 'date_format:Y-m-d'],
+            'turno' => ['nullable', 'uuid'],
+        ]);
+
+        return ApiResponse::exito($this->recepcion->reservasDelDia($datos['fecha'], $datos['turno'] ?? null));
+    }
+
+    public function plano(Request $request): JsonResponse
+    {
+        $datos = $request->validate([
+            'fecha' => ['required', 'date_format:Y-m-d'],
+            'turno' => ['required', 'uuid'],
+        ]);
+
+        return ApiResponse::exito($this->recepcion->plano($datos['fecha'], $datos['turno']));
+    }
+
+    public function registrar(Request $request): JsonResponse
+    {
+        $datos = $request->validate([
+            'nombre_contacto' => ['required', 'string', 'max:100'],
+            'celular_contacto' => ['nullable', 'string', 'max:20'],
+            ...DatosReservaRules::comunes(),
+        ]);
+        [$reserva] = $this->reservas->registrarSinReserva(
+            $datos['nombre_contacto'],
+            $datos['celular_contacto'] ?? null,
+            DatosReserva::desde($datos),
+        );
+
+        return ApiResponse::exito(ReservaMapper::aRespuesta($reserva), 201);
+    }
+
+    public function cambiarEstado(Request $request, string $uuid): JsonResponse
+    {
+        $datos = $request->validate(['estado' => ['required', Rule::enum(EstadoReserva::class)]]);
+        $reserva = $this->reservas->cambiarEstado($uuid, EstadoReserva::from($datos['estado']));
+
+        return ApiResponse::exito(ReservaMapper::aRespuesta($reserva));
+    }
+}

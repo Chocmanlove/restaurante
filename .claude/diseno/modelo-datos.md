@@ -71,6 +71,7 @@ categorias_platos ──< platos
 | alergias | string, nulo | |
 | comentarios | text, nulo | |
 | estado | string | `confirmada`, `llego`, `completada`, `cancelada`, `no_llego` |
+| activa | 1 o nulo | Con índice único `usuario_id` + `fecha` + `turno_id` + `activa` |
 | cancelada_en | datetime, nulo | |
 
 ### reserva_mesa · tabla intermedia
@@ -82,7 +83,10 @@ categorias_platos ──< platos
 `nombre` (único), `orden`, `activa`.
 
 ### platos · `Plato`
-`categoria_plato_id`, `nombre`, `descripcion`, `precio` (decimal 8,2), `imagen` (nulo), `disponible`.
+`categoria_plato_id`, `nombre`, `descripcion`, `precio` (decimal 8,2, nulo si aún no se define), `imagen` (nulo), `disponible`.
+
+### postulaciones · `Postulacion`
+`nombre`, `apellido`, `telefono`, `mensaje`, `cv_ruta` (disco privado), `cv_extension`.
 
 ## Reglas de reserva
 

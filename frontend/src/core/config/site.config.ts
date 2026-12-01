@@ -4,8 +4,11 @@ export const siteConfig = {
     "Restaurante de cocina criolla peruana. Reserva tu mesa para almorzar o cenar en familia.",
   address: "[Dirección]",
   phone: "[Teléfono]",
+  foundedIn: 2015,
   opensAt: "12:00",
   closesAt: "23:00",
+  maxGuests: 10,
+  bookingDays: 30,
   shifts: [
     { name: "Almuerzo", from: "12:00", to: "16:30" },
     { name: "Cena", from: "17:00", to: "21:00" },
@@ -13,8 +16,14 @@ export const siteConfig = {
   routes: {
     home: "/",
     menu: "/carta",
+    about: "/nosotros",
+    careers: "/equipo",
     signIn: "/ingresar",
+    recover: "/recuperar",
     booking: "/reservar",
+    myBookings: "/mis-reservas",
+    reception: "/recepcion",
+    admin: "/admin",
     visit: "/#visitanos",
   },
 } as const;

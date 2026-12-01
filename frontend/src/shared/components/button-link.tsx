@@ -2,7 +2,8 @@ import Link from "next/link";
 
 const variants = {
   primary: "bg-aji text-crema hover:bg-aji-oscuro",
-  accent: "bg-amarillo text-cafe hover:bg-crema",
+  accent: "bg-amarillo text-cafe hover:bg-white",
+  ghost: "border-2 border-current hover:bg-white/15",
 } as const;
 
 interface ButtonLinkProps {
@@ -15,8 +16,7 @@ export function ButtonLink({ href, variant = "primary", children }: ButtonLinkPr
   return (
     <Link
       href={href}
-      prefetch={false}
-      className={`inline-flex min-h-12 items-center rounded-lg px-6 font-bold ${variants[variant]}`}
+      className={`inline-flex min-h-12 items-center justify-center rounded-full px-7 font-bold transition hover:-translate-y-0.5 motion-reduce:transform-none ${variants[variant]}`}
     >
       {children}
     </Link>
