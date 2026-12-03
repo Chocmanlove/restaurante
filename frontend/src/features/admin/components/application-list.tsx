@@ -36,7 +36,6 @@ export function ApplicationList() {
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-3xl">Postulaciones</h2>
       {error ?? applications.error ? <Notice tone="error">{error ?? applications.error}</Notice> : null}
       {applications.loading ? <p role="status">Cargando…</p> : null}
       {applications.data?.length === 0 ? <p>Todavía no hay postulaciones.</p> : null}

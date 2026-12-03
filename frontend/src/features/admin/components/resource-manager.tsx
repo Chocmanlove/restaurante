@@ -2,22 +2,29 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { apiRequest } from "@/core/api/api-client";
 import { errorMessage } from "@/core/api/api-error";
 import { Notice } from "@/shared/components/notice";
 import { useApi } from "@/shared/hooks/use-api";
 import type { Resource, Row } from "../models/resource.model";
 import { ResourceForm } from "./resource-form";
+import { ResourceTable } from "./resource-table";
+
+const searchable = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
 export function ResourceManager({ resource }: { resource: Resource }) {
   const rows = useApi<Row[]>(`/admin/${resource.path}`);
   const [editing, setEditing] = useState<Row | "new" | null>(null);
+  const [search, setSearch] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  const isActive = (row: Row) => !resource.activeKey || Boolean(row[resource.activeKey]);
+  const matches = rows.data?.filter((row) =>
+    searchable(resource.columns.map((column) => column.value(row)).join(" ")).includes(searchable(search)),
+  );
 
   async function deactivate(row: Row): Promise<void> {
-    if (!window.confirm(`¿Desactivar "${resource.describe(row)}"?`)) return;
+    if (!window.confirm(`¿Desactivar "${resource.columns[0].value(row)}"?`)) return;
 
     setError(null);
     try {
@@ -36,7 +43,7 @@ export function ResourceManager({ resource }: { resource: Resource }) {
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-3xl">{resource.title}</h2>
+        <Input type="search" aria-label={`Buscar en ${resource.title}`} placeholder="Buscar…" className="max-w-xs bg-white" value={search} onChange={(e) => setSearch(e.target.value)} />
         <Button type="button" onClick={() => setEditing("new")}>Crear</Button>
       </div>
       {editing ? (
@@ -50,17 +57,10 @@ export function ResourceManager({ resource }: { resource: Resource }) {
       ) : null}
       {error ?? rows.error ? <Notice tone="error">{error ?? rows.error}</Notice> : null}
       {rows.loading ? <p role="status">Cargando…</p> : null}
-      <ul className="flex flex-col gap-2">
-        {rows.data?.map((row) => (
-          <li key={row.uuid} className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-white shadow-suave px-5 py-3">
-            <span>{resource.describe(row)}{isActive(row) ? "" : " (inactivo)"}</span>
-            <span className="flex gap-2">
-              <Button type="button" variant="outline" onClick={() => setEditing(row)}>Editar</Button>
-              {isActive(row) ? <Button type="button" variant="outline" onClick={() => deactivate(row)}>Desactivar</Button> : null}
-            </span>
-          </li>
-        ))}
-      </ul>
+      {matches?.length === 0 ? <p>No hay registros.</p> : null}
+      {matches && matches.length > 0 ? (
+        <ResourceTable resource={resource} rows={matches} onEdit={setEditing} onDeactivate={deactivate} onChange={rows.reload} />
+      ) : null}
     </section>
   );
 }

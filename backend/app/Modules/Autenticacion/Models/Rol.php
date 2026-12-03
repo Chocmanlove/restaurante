@@ -7,6 +7,7 @@ namespace App\Modules\Autenticacion\Models;
 enum Rol: string
 {
     case Cliente = 'cliente';
-    case Recepcion = 'recepcion';
+    case Mesero = 'mesero';
+    case Cocinero = 'cocinero';
     case Administrador = 'administrador';
 }

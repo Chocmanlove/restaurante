@@ -15,12 +15,13 @@ interface WalkIn {
   celular_contacto: string;
   adultos: number;
   ninos: number;
+  fuera_de_horario: boolean;
 }
 
 export function WalkInForm({ onCreated }: { onCreated: () => void }) {
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
   const { register, handleSubmit, reset, formState } = useForm<WalkIn>({
-    defaultValues: { nombre_contacto: "", celular_contacto: "", adultos: 2, ninos: 0 },
+    defaultValues: { nombre_contacto: "", celular_contacto: "", adultos: 2, ninos: 0, fuera_de_horario: false },
   });
 
   const submit = handleSubmit(async (values) => {
@@ -43,6 +44,10 @@ export function WalkInForm({ onCreated }: { onCreated: () => void }) {
         <Field label="Celular">{(a11y) => <Input {...a11y} type="tel" {...register("celular_contacto")} />}</Field>
         <Field label="Adultos">{(a11y) => <Input {...a11y} type="number" min={1} required {...register("adultos", { valueAsNumber: true })} />}</Field>
         <Field label="Niños">{(a11y) => <Input {...a11y} type="number" min={0} {...register("ninos", { valueAsNumber: true })} />}</Field>
+        <label className="flex min-h-11 items-center gap-3">
+          <input type="checkbox" className="size-5" {...register("fuera_de_horario")} />
+          Atender fuera de horario
+        </label>
         <Button type="submit" disabled={formState.isSubmitting}>Asignar mesa</Button>
       </form>
       {result ? <div className="mt-4"><Notice tone={result.ok ? "success" : "error"}>{result.text}</Notice></div> : null}

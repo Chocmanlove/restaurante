@@ -4,4 +4,9 @@ use App\Modules\Administracion\Http\Controllers\ReporteController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth:sanctum', 'rol:administrador'])
-    ->get('/admin/reportes/reservas', [ReporteController::class, 'reservas']);
+    ->controller(ReporteController::class)
+    ->group(function (): void {
+        Route::get('/admin/reportes/reservas', 'reservas');
+        Route::get('/admin/reportes/adelantos', 'adelantos');
+        Route::get('/admin/reportes/panel', 'panel');
+    });

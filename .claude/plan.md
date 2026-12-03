@@ -7,8 +7,7 @@ Aquí queda solo lo que falta. Lo terminado se borra y pasa a [hecho.md](hecho.m
 
 ## Contenido real
 - [ ] 3.9 Completar el último párrafo de la reseña: el texto llegó cortado después de "que forman"
-- [ ] 3.7 Fotos, precios, dirección, teléfono y mapa
-- [ ] 3.8 Los favoritos de la página de inicio aún son fijos: tomarlos de la carta
+- [ ] 3.7 Fotos propias y precios reales; escribir dirección, teléfono y mapa en el panel
 
 ## Fase 5 — Calidad y despliegue
 - [ ] 5.2 Volver a medir Lighthouse con fotos y mapa, y en el servidor final

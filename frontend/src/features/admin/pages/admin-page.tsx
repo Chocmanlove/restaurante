@@ -1,35 +1,29 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { PageSection } from "@/shared/components/page-section";
-import { ApplicationList } from "../components/application-list";
-import { BookingReport } from "../components/booking-report";
-import { ResourceManager } from "../components/resource-manager";
-import { resources } from "../models/resources.config";
-
-const extraSections = [
-  { id: "postulaciones", label: "Postulaciones", Section: ApplicationList },
-  { id: "reportes", label: "Reportes", Section: BookingReport },
-];
-const tabs = [...resources.map((r) => ({ id: r.path, label: r.title })), ...extraSections];
+import { siteConfig } from "@/core/config/site.config";
+import { useSession } from "@/shared/hooks/use-session";
+import { DashboardSidebar } from "../components/dashboard-sidebar";
+import { sections } from "../models/sections.config";
 
 export function AdminPage() {
-  const [tab, setTab] = useState(tabs[0].id);
-  const resource = resources.find((r) => r.path === tab);
-  const Section = extraSections.find((s) => s.id === tab)?.Section;
+  const session = useSession();
+  const [selected, setSelected] = useState<string | null>(null);
+  const allowed = session ? sections.filter((section) => section.roles.includes(session.rol)) : [];
+  const current = allowed.find((section) => section.id === selected) ?? allowed[0];
+
+  if (!session || !current) return null;
 
   return (
-    <PageSection title="Administración" wide>
-      <nav aria-label="Secciones" className="flex flex-wrap gap-2">
-        {tabs.map((item) => (
-          <Button key={item.id} type="button" variant={item.id === tab ? "default" : "outline"} aria-current={item.id === tab} onClick={() => setTab(item.id)}>
-            {item.label}
-          </Button>
-        ))}
-      </nav>
-      {resource ? <ResourceManager key={resource.path} resource={resource} /> : null}
-      {Section ? <Section /> : null}
-    </PageSection>
+    <div className="flex min-h-screen flex-col lg:flex-row print:block print:min-h-0">
+      <DashboardSidebar brand={siteConfig.name} userName={session.nombre} sections={allowed} current={current.id} onSelect={setSelected} />
+      <div className="flex min-w-0 flex-1 flex-col gap-6 p-5 lg:p-8 print:p-0">
+        <header className="print:hidden">
+          <p className="text-base">{current.group}</p>
+          <h1 className="text-3xl md:text-4xl">{current.label}</h1>
+        </header>
+        {current.content}
+      </div>
+    </div>
   );
 }

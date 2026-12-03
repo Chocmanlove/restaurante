@@ -38,6 +38,10 @@ final class UsuarioRecurso implements RecursoCrud
 
     public function guardar(Model $modelo, array $datos): void
     {
+        if ($modelo->exists && $modelo->id === request()->user()->id && $datos['rol'] !== $modelo->rol->value) {
+            throw new ErrorDominio(ErrorGeneral::RecursoEnUso, 'No puedes cambiar tu propio rol.');
+        }
+
         $modelo->fill($datos)->save();
     }
 

@@ -2,6 +2,33 @@
 
 Lo terminado, con lo más reciente arriba. Lo pendiente está en [plan.md](plan.md).
 
+## 2026-12-02
+- `ReservasDemoSeeder` regenerado: 90 días con picos por día y hora (reemplaza el historial DEMO-).
+- Logo, reportes con indicadores, gráficas y exportación a PDF; resumen con gráficas; casilla de
+  aceptación de políticas. Historial inventado con `ReservasDemoSeeder` (códigos `DEMO-`).
+  37 pruebas del backend en SQLite.
+- Clientes sin reserva fuera de horario, textos formales en el flujo de reserva y página
+  `/politicas` (borrador por revisar).
+- P-15 y P-16: traspaso de mesa por el mesero y reubicación automática al marcar una avería.
+  35 pruebas del backend en SQLite y MySQL.
+- Decisión: solo se traspasa a mesas libres, sin intercambios ni correo; al cliente sentado lo
+  mueve el mesero, no el sistema.
+- *Estado de mesas*: administrador, mesero y cocinero marcan una mesa inoperativa; no se asigna y
+  se listan las reservas afectadas.
+- Reserva sin platos con adelanto por asiento (S/ 15, editable en *Cobro de reserva*) y retiro del
+  aviso de pago simulado.
+- Dirección, teléfono y mapa en la base de datos (`datos_local`), editables desde el panel.
+  32 pruebas del backend en SQLite.
+- Panel único `/admin` con menú lateral por rol (resumen, salón, cocina, carta, local y personas).
+- Roles: cliente, mesero, cocinero y administrador.
+- Reserva con platos y adelanto del 50% simulado; devolución simulada según la anticipación.
+- Platos con precio obligatorio y nombre único. Precios actuales de ejemplo.
+- Fotos de Wikimedia Commons ([créditos](../backend/database/seeders/imagenes/CREDITOS.md)),
+  cambiables desde el panel. Favoritos del inicio tomados de la carta (3.8).
+- 31 pruebas del backend en SQLite y MySQL; recorrido en Chrome.
+- Desarrollo local en MySQL 8.0.30 (Laragon), base `rincon_criollo`, migrada y sembrada.
+  25 pruebas del backend en MySQL y SQLite; carta e inicio de sesión probados contra MySQL.
+
 ## 2026-11-30
 - Diseño moderno: encabezado flotante con menú para celular, formas curvas, tarjetas y botones
   redondeados.
@@ -38,6 +65,10 @@ Lo terminado, con lo más reciente arriba. Lo pendiente está en [plan.md](plan.
 | 2026-11-30 | Frontend en React (con Next.js) |
 | 2026-11-30 | Backend como API en Laravel |
 | 2026-11-30 | SQLite en desarrollo y MySQL después; esquema con migraciones de Laravel |
+| 2026-12-02 | Cuatro roles; recepción se reemplaza por mesero (reemplaza lo anterior) |
+| 2026-12-02 | Reservar exige elegir platos y pagar el 50%, simulado (reemplaza "sin adelanto") |
+| 2026-12-02 | Cancelar con 24 horas o más devuelve el adelanto; con menos se pierde. Si cancela el restaurante, se devuelve |
+| 2026-12-02 | El desarrollo local pasa a MySQL; las pruebas siguen en SQLite en memoria |
 | 2026-11-30 | Tablas, modelos y dominio en español |
 | 2026-11-30 | Usar las arquitecturas predefinidas |
 | 2026-11-30 | Sin adelanto por reserva |

@@ -12,11 +12,9 @@ const { routes } = siteConfig;
 
 const linksByRole: Record<Role, { label: string; href: string }[]> = {
   cliente: [{ label: "Mis reservas", href: routes.myBookings }],
-  recepcion: [{ label: "Recepción", href: routes.reception }],
-  administrador: [
-    { label: "Recepción", href: routes.reception },
-    { label: "Administración", href: routes.admin },
-  ],
+  mesero: [{ label: "Panel", href: routes.admin }],
+  cocinero: [{ label: "Panel", href: routes.admin }],
+  administrador: [{ label: "Panel", href: routes.admin }],
 };
 
 export function AccountNav() {

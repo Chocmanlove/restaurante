@@ -17,6 +17,7 @@ final class InventarioMesasRepository implements InventarioMesasInterface
     public function mesasActivas(): array
     {
         return $this->plano()
+            ->whereNull('motivo_averia')
             ->map(fn (Mesa $mesa) => new MesaDisponible($mesa->id, $mesa->sillas, $mesa->zona_id))
             ->values()
             ->all();
@@ -42,6 +43,14 @@ final class InventarioMesasRepository implements InventarioMesasInterface
             ->orderBy('id')
             ->get()
             ->toBase();
+    }
+
+    public function cambiarAveria(string $uuid, ?string $motivo): ?Mesa
+    {
+        $mesa = Mesa::query()->with('zona')->where('uuid', $uuid)->where('activa', true)->first();
+        $mesa?->forceFill(['motivo_averia' => $motivo])->save();
+
+        return $mesa;
     }
 
     public function idZona(?string $uuid): ?int

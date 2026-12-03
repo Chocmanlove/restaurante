@@ -6,6 +6,7 @@ namespace App\Modules\Reservas\Contracts;
 
 use App\Modules\Reservas\Models\Reserva;
 use App\Modules\Reservas\Models\Turno;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
 interface ReservaRepositoryInterface
@@ -23,8 +24,9 @@ interface ReservaRepositoryInterface
     /**
      * @param  array<string, mixed>  $datos
      * @param  list<int>  $mesaIds
+     * @param  list<array<string, mixed>>  $lineas  platos pedidos
      */
-    public function crear(array $datos, array $mesaIds): Reserva;
+    public function crear(array $datos, array $mesaIds, array $lineas = []): Reserva;
 
     /** @return Collection<int, Reserva> */
     public function delUsuario(int $usuarioId): Collection;
@@ -36,6 +38,18 @@ interface ReservaRepositoryInterface
 
     /** @param array<string, mixed> $cambios */
     public function cambiar(Reserva $reserva, array $cambios, bool $liberarMesas): Reserva;
+
+    /** @return Collection<int, Reserva> reservas confirmadas o en curso desde la fecha */
+    public function pendientesDeMesa(int $mesaId, string $desde): EloquentCollection;
+
+    /** @param list<int> $mesaIds */
+    public function moverMesas(Reserva $reserva, array $mesaIds, ?int $combinacionId): Reserva;
+
+    /** @return Collection<int, Reserva> */
+    public function delPeriodo(string $desde, string $hasta): Collection;
+
+    /** Adelantos cobrados que no se devolvieron. */
+    public function adelantosRetenidos(string $desde, string $hasta): float;
 
     /** @return list<array{estado: string, turno: string, reservas: int, personas: int}> */
     public function resumen(string $desde, string $hasta): array;

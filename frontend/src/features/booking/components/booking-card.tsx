@@ -2,10 +2,14 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { siteConfig } from "@/core/config/site.config";
 import { longDate } from "@/core/utils/date";
+import { formatPrice } from "@/shared/components/dish-price";
 import { Notice } from "@/shared/components/notice";
 import { StatusBadge } from "@/shared/components/status-badge";
 import type { Booking } from "@/shared/models/booking.model";
+
+const paymentLabel = { pagado: "pagado", devuelto: "devuelto", retenido: "sin devolución" };
 
 interface BookingCardProps {
   booking: Booking;
@@ -13,7 +17,6 @@ interface BookingCardProps {
 }
 
 export function BookingCard({ booking, onCancel }: BookingCardProps) {
-  const [payNotice, setPayNotice] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const guests = booking.adultos + booking.ninos;
 
@@ -29,22 +32,33 @@ export function BookingCard({ booking, onCancel }: BookingCardProps) {
         {guests} {guests === 1 ? "persona" : "personas"} · {booking.zonas.join(", ")} · Mesas {booking.mesas.join(", ")}
       </p>
       <p>Código: {booking.codigo}</p>
+      {booking.adelanto !== null ? (
+        <>
+          <p>{booking.platos.map((dish) => `${dish.cantidad} × ${dish.nombre}`).join(", ") || "Pedido en el restaurante"}</p>
+          <p>
+            {booking.total === null ? "" : `Total ${formatPrice(booking.total)} · `}Adelanto {formatPrice(booking.adelanto)}: <strong>{paymentLabel[booking.estado_pago ?? "pagado"]}</strong>
+          </p>
+        </>
+      ) : null}
       {booking.estado === "confirmada" ? (
         <div className="flex flex-wrap gap-3">
-          <Button type="button" className="bg-amarillo text-cafe" onClick={() => setPayNotice(true)}>
-            Pagar
-          </Button>
           {confirming ? (
             <>
-              <Button type="button" onClick={() => onCancel(booking)}>Sí, cancelar</Button>
-              <Button type="button" variant="outline" onClick={() => setConfirming(false)}>No, mantener</Button>
+              <Button type="button" onClick={() => onCancel(booking)}>Sí, cancelar la reserva</Button>
+              <Button type="button" variant="outline" onClick={() => setConfirming(false)}>No, conservarla</Button>
             </>
           ) : (
             <Button type="button" variant="outline" onClick={() => setConfirming(true)}>Cancelar reserva</Button>
           )}
         </div>
       ) : null}
-      {payNotice ? <Notice>Pago disponible próximamente.</Notice> : null}
+      {confirming && booking.estado === "confirmada" && booking.devolucion_hasta ? (
+        <Notice>
+          {new Date() <= new Date(booking.devolucion_hasta.replace(" ", "T") + "-05:00")
+            ? "Si cancela ahora, se le devolverá el adelanto."
+            : `Faltan menos de ${siteConfig.refundHours} horas para su reserva: al cancelar no procede la devolución del adelanto.`}
+        </Notice>
+      ) : null}
     </article>
   );
 }

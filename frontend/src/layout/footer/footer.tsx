@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { mainLinks } from "@/core/config/navigation.config";
 import { siteConfig } from "@/core/config/site.config";
+import { FooterContact } from "./footer-contact";
 
 export function Footer() {
   return (
@@ -16,13 +18,17 @@ export function Footer() {
               {link.label}
             </Link>
           ))}
+          <Link href={siteConfig.routes.policies} className="py-2 hover:text-amarillo">
+            Políticas
+          </Link>
         </nav>
         <address className="not-italic">
           <p>
             Todos los días, {siteConfig.opensAt} a {siteConfig.closesAt}
           </p>
-          <p>{siteConfig.address}</p>
-          <p>{siteConfig.phone}</p>
+          <Suspense fallback={null}>
+            <FooterContact />
+          </Suspense>
         </address>
       </div>
     </footer>

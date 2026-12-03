@@ -75,7 +75,7 @@ final class AutenticacionYAdminTest extends TestCase
         $this->getJson('/v1/carta')->assertOk()
             ->assertJsonCount(3, 'datos')
             ->assertJsonPath('datos.0.nombre', 'Entradas')
-            ->assertJsonPath('datos.0.platos.0.precio', null);
+            ->assertJsonPath('datos.0.platos.0.precio', 18);
     }
 
     public function test_el_administrador_gestiona_mesas_y_uniones(): void

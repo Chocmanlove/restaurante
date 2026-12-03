@@ -11,13 +11,14 @@ use App\Modules\Mesas\Contracts\InventarioMesasInterface;
 use App\Modules\Reservas\Contracts\ReservaRepositoryInterface;
 use App\Modules\Reservas\Contracts\ReservaServiceInterface;
 use App\Modules\Reservas\DTOs\DatosReserva;
+use App\Modules\Reservas\DTOs\Pedido;
 use App\Modules\Reservas\Errors\ErrorReserva;
+use App\Modules\Reservas\Models\EstadoPago;
 use App\Modules\Reservas\Models\EstadoReserva;
 use App\Modules\Reservas\Models\Reserva;
 use App\Modules\Reservas\Models\Turno;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\UniqueConstraintViolationException;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -33,9 +34,10 @@ final class ReservaService implements ReservaServiceInterface
         private readonly InventarioMesasInterface $inventario,
         private readonly DisponibilidadService $disponibilidad,
         private readonly ConnectionInterface $conexion,
+        private readonly CobroSimulado $cobro,
     ) {}
 
-    public function reservar(Usuario $usuario, string $fecha, string $hora, DatosReserva $datos): array
+    public function reservar(Usuario $usuario, string $fecha, string $hora, DatosReserva $datos, Pedido $pedido): array
     {
         $this->validarTamano($datos);
         $turno = $this->turnoDeHora($hora);
@@ -44,23 +46,28 @@ final class ReservaService implements ReservaServiceInterface
             throw new ErrorDominio(ErrorReserva::FueraDePlazo);
         }
 
+        $cobro = $this->cobro->cobrar($pedido, $datos->personas());
+
         return $this->guardar($turno, $datos, [
+            ...$cobro->campos,
             'usuario_id' => $usuario->id,
             'nombre_contacto' => $usuario->nombre,
             'celular_contacto' => $usuario->celular,
             'fecha' => $fecha,
             'hora' => $hora,
             'estado' => EstadoReserva::Confirmada,
-        ]);
+        ], $cobro->lineas);
     }
 
-    public function registrarSinReserva(string $nombre, ?string $celular, DatosReserva $datos): array
+    public function registrarSinReserva(string $nombre, ?string $celular, DatosReserva $datos, bool $fueraDeHorario = false): array
     {
         $this->validarTamano($datos);
         $ahora = now()->format('H:i');
-        $turno = $this->reservas->turnosActivos()
-            ->first(fn (Turno $t) => substr($t->hora_ultima_reserva, 0, 5) >= $ahora)
-            ?? throw new ErrorDominio(ErrorReserva::FueraDePlazo, 'Ya no se reciben clientes por hoy.');
+        $turnos = $this->reservas->turnosActivos();
+        // Fuera de horario se anota en el último turno del día.
+        $turno = $turnos->first(fn (Turno $t) => substr($t->hora_ultima_reserva, 0, 5) >= $ahora)
+            ?? ($fueraDeHorario ? $turnos->last() : null)
+            ?? throw new ErrorDominio(ErrorReserva::FueraDePlazo, 'La atención del día ha finalizado. Marque «Atender fuera de horario» para registrar al cliente.');
 
         return $this->guardar($turno, $datos, [
             'usuario_id' => null,
@@ -69,6 +76,7 @@ final class ReservaService implements ReservaServiceInterface
             'fecha' => now()->toDateString(),
             'hora' => $ahora,
             'estado' => EstadoReserva::Llego,
+            'fuera_de_horario' => $fueraDeHorario,
         ]);
     }
 
@@ -86,13 +94,14 @@ final class ReservaService implements ReservaServiceInterface
     public function cancelar(Usuario $usuario, string $uuid): Reserva
     {
         $reserva = $this->buscar($uuid, $usuario);
-        $llegada = Carbon::parse("{$reserva->fecha} {$reserva->hora}");
 
-        if ($reserva->estado !== EstadoReserva::Confirmada || $llegada->isPast()) {
+        if ($reserva->estado !== EstadoReserva::Confirmada || $reserva->llegada()->isPast()) {
             throw new ErrorDominio(ErrorReserva::NoCancelable);
         }
 
-        return $this->aplicarEstado($reserva, EstadoReserva::Cancelada);
+        $pago = now()->lessThanOrEqualTo($reserva->limiteDevolucion()) ? EstadoPago::Devuelto : EstadoPago::Retenido;
+
+        return $this->aplicarEstado($reserva, EstadoReserva::Cancelada, $pago);
     }
 
     public function cambiarEstado(string $uuid, EstadoReserva $estado): Reserva
@@ -103,12 +112,21 @@ final class ReservaService implements ReservaServiceInterface
             throw new ErrorDominio(ErrorReserva::EstadoNoPermitido);
         }
 
-        return $this->aplicarEstado($reserva, $estado);
+        // Si cancela el restaurante se devuelve; si el cliente no llega, se retiene.
+        return $this->aplicarEstado($reserva, $estado, match ($estado) {
+            EstadoReserva::Cancelada => EstadoPago::Devuelto,
+            EstadoReserva::NoLlego => EstadoPago::Retenido,
+            default => null,
+        });
     }
 
-    private function aplicarEstado(Reserva $reserva, EstadoReserva $estado): Reserva
+    private function aplicarEstado(Reserva $reserva, EstadoReserva $estado, ?EstadoPago $pago): Reserva
     {
         $cambios = ['estado' => $estado];
+
+        if ($pago !== null && $reserva->estado_pago !== null) {
+            $cambios['estado_pago'] = $pago;
+        }
 
         if ($estado === EstadoReserva::Cancelada) {
             $cambios['cancelada_en'] = now();
@@ -130,7 +148,7 @@ final class ReservaService implements ReservaServiceInterface
 
         return $this->reservas->turnosActivos()
             ->first(fn (Turno $turno) => in_array($hora, $turno->horas($intervalo), true))
-            ?? throw new ErrorDominio(ErrorReserva::FueraDePlazo, 'Esa hora no está disponible para reservar.');
+            ?? throw new ErrorDominio(ErrorReserva::FueraDePlazo, 'La hora seleccionada no está disponible.');
     }
 
     /**
@@ -138,9 +156,10 @@ final class ReservaService implements ReservaServiceInterface
      * se busca una nueva asignación.
      *
      * @param  array<string, mixed>  $base
+     * @param  list<array<string, mixed>>  $lineas
      * @return array{0: Reserva, 1: bool}
      */
-    private function guardar(Turno $turno, DatosReserva $datos, array $base): array
+    private function guardar(Turno $turno, DatosReserva $datos, array $base, array $lineas = []): array
     {
         $zonaId = $this->inventario->idZona($datos->zonaPreferida);
 
@@ -148,7 +167,7 @@ final class ReservaService implements ReservaServiceInterface
             $this->impedirDuplicada($base['usuario_id'], $base['fecha'], $turno->id);
 
             try {
-                return $this->conexion->transaction(function () use ($turno, $datos, $base, $zonaId): array {
+                return $this->conexion->transaction(function () use ($turno, $datos, $base, $zonaId, $lineas): array {
                     $asignacion = $this->disponibilidad->asignacion($base['fecha'], $turno->id, $datos->personas(), $zonaId)
                         ?? throw new ErrorDominio(ErrorReserva::SinDisponibilidad);
 
@@ -165,7 +184,7 @@ final class ReservaService implements ReservaServiceInterface
                         'movilidad_reducida' => $datos->movilidadReducida,
                         'alergias' => $datos->alergias,
                         'comentarios' => $datos->comentarios,
-                    ], $asignacion->mesaIds);
+                    ], $asignacion->mesaIds, $lineas);
 
                     return [$reserva, $asignacion->zonaRespetada];
                 }, self::REINTENTOS_POR_BLOQUEO);

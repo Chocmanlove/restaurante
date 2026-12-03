@@ -34,6 +34,18 @@ final class RecepcionService
             ->map(ReservaMapper::aRespuesta(...))->values()->all();
     }
 
+    /**
+     * Sin datos de contacto ni de pago: la cocina no los necesita.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function pedidosDeCocina(string $fecha): array
+    {
+        return $this->reservas->delDia($fecha, null)
+            ->filter(fn (Reserva $r) => ! $r->estado->liberaMesas() && $r->platos->isNotEmpty())
+            ->map(ReservaMapper::paraCocina(...))->values()->all();
+    }
+
     /** @return list<array<string, mixed>> */
     public function plano(string $fecha, string $turnoUuid): array
     {
@@ -57,7 +69,7 @@ final class RecepcionService
     {
         return [
             ...MesaMapper::aRespuesta($mesa),
-            'estado' => $reserva?->estado->value ?? 'libre',
+            'estado' => $reserva?->estado->value ?? ($mesa->motivo_averia === null ? 'libre' : 'averiada'),
             'codigo_reserva' => $reserva?->codigo,
         ];
     }

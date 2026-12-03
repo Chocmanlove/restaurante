@@ -4,6 +4,7 @@ const looks: Record<string, { label: string; className: string }> = {
   libre: { label: "Libre", className: "border-huacatay bg-white" },
   confirmada: { label: "Reservada", className: "border-aji bg-aji text-crema" },
   llego: { label: "Ocupada", className: "border-amarillo bg-amarillo text-cafe" },
+  averiada: { label: "Inoperativa", className: "border-dashed border-cafe bg-cafe text-crema" },
   completada: { label: "Atendida", className: "border-border bg-arena" },
 };
 

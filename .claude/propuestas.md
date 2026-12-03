@@ -18,3 +18,7 @@ Estados: **Pendiente** · **Aprobada** (pasa a [plan.md](plan.md)) · **Descarta
 | P-12 | Aviso por correo al restaurante cuando llegue una postulación | No depender de revisar el panel | Pendiente |
 | P-13 | Casilla de consentimiento y borrado automático de CV antiguos (revisar norma de datos personales) | Proteger los datos de postulantes | Pendiente |
 | P-14 | Versión en inglés con selector ES / EN (aparece en la imagen de referencia) | Atender a turistas | Pendiente |
+| P-15 | Reubicar automáticamente las reservas de una mesa averiada | Que el personal no lo haga a mano | Aprobada |
+| P-16 | Cambiar de mesa una reserva desde el panel | Resolver averías o pedidos del cliente | Aprobada |
+| P-17 | En atención fuera de horario, liberar las mesas ya completadas | Poder atender cuando están vacías | Pendiente |
+| P-18 | Asignar a un cliente registrado (por correo) la atención sin reserva | Historial por cliente | Pendiente |

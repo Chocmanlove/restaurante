@@ -24,7 +24,7 @@ recepción y administración.
 | Interfaz | Tailwind CSS + shadcn/ui |
 | Backend | Laravel 13 + PHP 8.3 o superior, API REST bajo `/v1` |
 | Autenticación | Laravel Sanctum |
-| Base de datos | SQLite (desarrollo) → MySQL 8 (después) |
+| Base de datos | MySQL 8 (desarrollo); SQLite en memoria para las pruebas |
 | Esquema | Solo migraciones de Laravel |
 
 ## Colores ("Ají y huacatay")
@@ -41,8 +41,8 @@ Moderno y sin aspecto cuadrado: secciones con esquinas amplias, botones en píld
 `shadow-suave` y formas curvas decorativas hechas con CSS. Solo tema claro.
 
 ## Reglas del negocio
-Ver [diseno/modelo-datos.md](diseno/modelo-datos.md). Reservar exige cuenta, no hay adelanto y el
-botón "Pagar" aún no cobra.
+Ver [diseno/modelo-datos.md](diseno/modelo-datos.md). Reservar exige cuenta, pagar un adelanto
+(simulado): 50% de los platos pedidos, o un monto por asiento si se pide en el local.
 
 ## Procedimiento de trabajo
 1. Negocio antes que tecnología.
@@ -65,12 +65,13 @@ botón "Pagar" aún no cobra.
   `Service`, `Modules/`).
 
 ## Cómo ejecutar
-Requiere PHP 8.3 o superior (con SQLite) y Node.js 22.
+Requiere PHP 8.3 o superior, MySQL 8 y Node.js 22. Las pruebas usan además la extensión SQLite de PHP.
+Antes de instalar: crear la base `rincon_criollo` y copiar `.env.example` a `.env`.
 
 ```bash
 cd backend
-composer install          # la primera vez, definir SEMILLA_CONTRASENA en .env y ejecutar:
-composer setup
+composer install          # la primera vez, `.env.example` ya trae SEMILLA_CONTRASENA=xyz123456 (solo local):
+composer setup            # instala, migra y carga los datos con los seeders
 composer dev              # API en http://localhost:8000
 
 cd frontend
@@ -78,8 +79,8 @@ npm install
 npm run dev               # web en http://localhost:3000
 ```
 
-Cuentas de prueba (solo desarrollo): `admin@rinconcriollo.test` y
-`recepcion@rinconcriollo.test`, con la contraseña de `SEMILLA_CONTRASENA`.
+Cuentas de prueba (solo desarrollo): `admin@rinconcriollo.test`,
+`mesero@rinconcriollo.test` y `cocina@rinconcriollo.test`, con la contraseña de `SEMILLA_CONTRASENA`.
 Los correos se escriben en `backend/storage/logs/laravel.log`.
 Verificación: `composer check` (backend) y `npm run lint && npm run build` (frontend).
 

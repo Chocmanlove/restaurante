@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import type { MenuCategory } from "../models/menu.model";
+import type { MenuCategory } from "@/shared/models/menu.model";
 
 /** Se ejecuta en el servidor en cada visita; devuelve nulo si la API no responde. */
 export async function getMenu(): Promise<MenuCategory[] | null> {

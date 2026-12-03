@@ -3,6 +3,8 @@ export interface Dish {
   nombre: string;
   descripcion: string;
   precio: number | null;
+  imagen: string | null;
+  imagen_credito: string | null;
 }
 
 export interface MenuCategory {

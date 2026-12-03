@@ -18,6 +18,7 @@ final class MesaMapper
             'posicion_x' => $mesa->posicion_x,
             'posicion_y' => $mesa->posicion_y,
             'activa' => $mesa->activa,
+            'motivo_averia' => $mesa->motivo_averia,
             'zona' => ZonaMapper::aRespuesta($mesa->zona),
         ];
     }

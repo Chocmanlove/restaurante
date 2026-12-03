@@ -1,4 +1,4 @@
-export type Role = "cliente" | "recepcion" | "administrador";
+export type Role = "cliente" | "mesero" | "cocinero" | "administrador";
 
 export interface User {
   uuid: string;

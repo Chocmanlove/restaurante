@@ -1,13 +1,6 @@
-import type { Metadata } from "next";
-import { ReceptionPage } from "@/features/reception/pages/reception-page";
-import { RequireRole } from "@/shared/components/require-role";
-
-export const metadata: Metadata = { title: "Recepción", robots: { index: false } };
+import { redirect } from "next/navigation";
+import { siteConfig } from "@/core/config/site.config";
 
 export default function Page() {
-  return (
-    <RequireRole roles={["recepcion", "administrador"]}>
-      <ReceptionPage />
-    </RequireRole>
-  );
+  redirect(siteConfig.routes.admin);
 }

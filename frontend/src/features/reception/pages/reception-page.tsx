@@ -8,7 +8,6 @@ import { errorMessage } from "@/core/api/api-error";
 import { isoDate } from "@/core/utils/date";
 import { Field } from "@/shared/components/field";
 import { Notice } from "@/shared/components/notice";
-import { PageSection } from "@/shared/components/page-section";
 import { useApi } from "@/shared/hooks/use-api";
 import type { Booking, BookingStatus } from "@/shared/models/booking.model";
 import { FloorPlan } from "../components/floor-plan";
@@ -44,7 +43,7 @@ export function ReceptionPage() {
   const problem = error ?? shifts.error ?? bookings.error ?? floor.error;
 
   return (
-    <PageSection title="Recepción" wide>
+    <div className="flex flex-col gap-6">
       <div className="flex flex-wrap gap-4">
         <Field label="Fecha">{(a11y) => <Input {...a11y} type="date" value={date} onChange={(e) => setDate(e.target.value)} />}</Field>
         <Field label="Turno">
@@ -66,10 +65,10 @@ export function ReceptionPage() {
           <h2 className="text-3xl">Reservas del turno</h2>
           {bookings.data?.length === 0 ? <p>No hay reservas en este turno.</p> : null}
           <ul className="flex flex-col gap-3">
-            {bookings.data?.map((booking) => <ReservationItem key={booking.uuid} booking={booking} onChange={changeStatus} />)}
+            {bookings.data?.map((booking) => <ReservationItem key={booking.uuid} booking={booking} onChange={changeStatus} onMoved={refresh} />)}
           </ul>
         </section>
       </div>
-    </PageSection>
+    </div>
   );
 }

@@ -20,5 +20,7 @@ interface InventarioMesasInterface
     /** @return Collection<int, Mesa> mesas activas con su zona */
     public function plano(): Collection;
 
+    public function cambiarAveria(string $uuid, ?string $motivo): ?Mesa;
+
     public function idZona(?string $uuid): ?int;
 }

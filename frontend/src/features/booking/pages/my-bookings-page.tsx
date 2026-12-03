@@ -29,10 +29,10 @@ export function MyBookingsPage() {
 
   return (
     <PageSection title="Mis reservas">
-      {isNew ? <Notice tone="success">Tu reserva quedó confirmada.</Notice> : null}
+      {isNew ? <Notice tone="success">Su reserva ha sido confirmada.</Notice> : null}
       {error ?? bookings.error ? <Notice tone="error">{error ?? bookings.error}</Notice> : null}
       {bookings.loading ? <p role="status">Cargando…</p> : null}
-      {bookings.data?.length === 0 ? <p>Todavía no tienes reservas.</p> : null}
+      {bookings.data?.length === 0 ? <p>Aún no registra reservas.</p> : null}
       {bookings.data?.map((booking) => <BookingCard key={booking.uuid} booking={booking} onCancel={cancel} />)}
       <div>
         <ButtonLink href={siteConfig.routes.booking}>Nueva reserva</ButtonLink>

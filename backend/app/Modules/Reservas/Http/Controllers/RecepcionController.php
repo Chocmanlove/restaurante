@@ -10,6 +10,7 @@ use App\Modules\Reservas\DTOs\DatosReserva;
 use App\Modules\Reservas\Http\Requests\DatosReservaRules;
 use App\Modules\Reservas\Mappers\ReservaMapper;
 use App\Modules\Reservas\Models\EstadoReserva;
+use App\Modules\Reservas\Services\CambioMesaService;
 use App\Modules\Reservas\Services\RecepcionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -37,6 +38,25 @@ final class RecepcionController
         return ApiResponse::exito($this->recepcion->reservasDelDia($datos['fecha'], $datos['turno'] ?? null));
     }
 
+    public function pedidos(Request $request): JsonResponse
+    {
+        $datos = $request->validate(['fecha' => ['required', 'date_format:Y-m-d']]);
+
+        return ApiResponse::exito($this->recepcion->pedidosDeCocina($datos['fecha']));
+    }
+
+    public function destinos(CambioMesaService $cambios, string $uuid): JsonResponse
+    {
+        return ApiResponse::exito($cambios->destinos($uuid));
+    }
+
+    public function cambiarMesa(Request $request, CambioMesaService $cambios, string $uuid): JsonResponse
+    {
+        $datos = $request->validate(['destino' => ['required', 'string', 'max:50']]);
+
+        return ApiResponse::exito(ReservaMapper::aRespuesta($cambios->cambiar($uuid, $datos['destino'])));
+    }
+
     public function plano(Request $request): JsonResponse
     {
         $datos = $request->validate([
@@ -52,12 +72,14 @@ final class RecepcionController
         $datos = $request->validate([
             'nombre_contacto' => ['required', 'string', 'max:100'],
             'celular_contacto' => ['nullable', 'string', 'max:20'],
+            'fuera_de_horario' => ['sometimes', 'boolean'],
             ...DatosReservaRules::comunes(),
         ]);
         [$reserva] = $this->reservas->registrarSinReserva(
             $datos['nombre_contacto'],
             $datos['celular_contacto'] ?? null,
             DatosReserva::desde($datos),
+            (bool) ($datos['fuera_de_horario'] ?? false),
         );
 
         return ApiResponse::exito(ReservaMapper::aRespuesta($reserva), 201);

@@ -21,7 +21,8 @@ class PersonalSeeder extends Seeder
 
         $cuentas = [
             ['admin@rinconcriollo.test', 'Administrador', Rol::Administrador],
-            ['recepcion@rinconcriollo.test', 'Recepción', Rol::Recepcion],
+            ['mesero@rinconcriollo.test', 'Mesero', Rol::Mesero],
+            ['cocina@rinconcriollo.test', 'Cocinero', Rol::Cocinero],
         ];
 
         foreach ($cuentas as [$correo, $nombre, $rol]) {

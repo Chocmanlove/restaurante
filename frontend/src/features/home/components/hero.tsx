@@ -1,4 +1,5 @@
 import { ButtonLink } from "@/shared/components/button-link";
+import { SitePhoto } from "./site-photo";
 
 interface HeroProps {
   bookingHref: string;
@@ -26,9 +27,7 @@ export function Hero({ bookingHref, menuHref, foundedIn }: HeroProps) {
         </div>
         <div className="relative mx-auto flex aspect-square w-full max-w-md flex-[1_1_18rem] items-center justify-center">
           <div aria-hidden="true" className="absolute inset-0 rounded-[42%_58%_63%_37%/45%_40%_60%_55%] bg-amarillo" />
-          <div className="relative flex size-[82%] items-center justify-center rounded-full border-8 border-crema bg-aji-oscuro p-6 text-center shadow-2xl">
-            Foto principal del restaurante
-          </div>
+          <SitePhoto section="portada" alt="Lomo saltado con papas fritas y arroz" className="relative size-[82%] rounded-full border-8 border-crema shadow-2xl" />
         </div>
       </div>
     </section>

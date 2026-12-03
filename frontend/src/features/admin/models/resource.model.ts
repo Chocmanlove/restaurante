@@ -23,6 +23,8 @@ export interface Resource {
   path: string;
   title: string;
   fields: ResourceField[];
-  describe: (row: Row) => string;
+  /** La primera columna identifica la fila. */
+  columns: { label: string; value: (row: Row) => string }[];
+  hasImage?: boolean;
   activeKey?: string;
 }

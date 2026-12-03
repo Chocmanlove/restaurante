@@ -58,7 +58,7 @@ final class PostulacionesTest extends TestCase
         $ruta = "/v1/admin/postulaciones/{$postulacion->uuid}";
 
         $this->getJson("{$ruta}/cv")->assertUnauthorized();
-        $this->actingAs(Usuario::factory()->create(['rol' => Rol::Recepcion]))
+        $this->actingAs(Usuario::factory()->create(['rol' => Rol::Mesero]))
             ->getJson("{$ruta}/cv")->assertForbidden();
 
         $this->actingAs(Usuario::factory()->create(['rol' => Rol::Administrador]));

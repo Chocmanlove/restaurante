@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Modules\Carta\Contracts\PlatosPedibles;
+use App\Modules\Carta\Repositories\CartaRepository;
 use App\Modules\Mesas\Contracts\InventarioMesasInterface;
 use App\Modules\Mesas\Repositories\InventarioMesasRepository;
 use App\Modules\Reservas\Contracts\ReservaRepositoryInterface;
@@ -20,6 +22,7 @@ final class ModuleServiceProvider extends ServiceProvider
 {
     /** @var array<class-string, class-string> */
     public array $bindings = [
+        PlatosPedibles::class => CartaRepository::class,
         InventarioMesasInterface::class => InventarioMesasRepository::class,
         ReservaRepositoryInterface::class => ReservaRepository::class,
         ReservaServiceInterface::class => ReservaService::class,

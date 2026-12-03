@@ -5,7 +5,7 @@ export interface FloorTable {
   numero: string;
   sillas: number;
   zona: { uuid: string; nombre: string };
-  estado: BookingStatus | "libre";
+  estado: BookingStatus | "libre" | "averiada";
   codigo_reserva: string | null;
 }
 

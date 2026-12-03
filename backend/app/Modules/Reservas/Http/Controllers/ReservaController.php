@@ -7,6 +7,7 @@ namespace App\Modules\Reservas\Http\Controllers;
 use App\Core\Responses\ApiResponse;
 use App\Modules\Reservas\Contracts\ReservaServiceInterface;
 use App\Modules\Reservas\DTOs\DatosReserva;
+use App\Modules\Reservas\DTOs\Pedido;
 use App\Modules\Reservas\Http\Requests\CrearReservaRequest;
 use App\Modules\Reservas\Mappers\ReservaMapper;
 use App\Modules\Reservas\Services\DisponibilidadService;
@@ -50,6 +51,7 @@ final class ReservaController
             $datos['fecha'],
             $datos['hora'],
             DatosReserva::desde($datos),
+            Pedido::desde($datos),
         );
 
         return ApiResponse::exito(

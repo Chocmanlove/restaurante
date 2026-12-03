@@ -1,3 +1,6 @@
+import { Suspense } from "react";
+import { LocalContact, LocalMap } from "./local-location";
+
 interface Shift {
   name: string;
   from: string;
@@ -8,11 +11,9 @@ interface VisitUsProps {
   opensAt: string;
   closesAt: string;
   shifts: readonly Shift[];
-  address: string;
-  phone: string;
 }
 
-export function VisitUs({ opensAt, closesAt, shifts, address, phone }: VisitUsProps) {
+export function VisitUs({ opensAt, closesAt, shifts }: VisitUsProps) {
   return (
     <section
       id="visitanos"
@@ -31,12 +32,14 @@ export function VisitUs({ opensAt, closesAt, shifts, address, phone }: VisitUsPr
             </li>
           ))}
         </ul>
-        <address className="not-italic">
-          {address} · {phone}
-        </address>
+        <Suspense fallback={null}>
+          <LocalContact />
+        </Suspense>
       </div>
-      <div className="flex min-h-60 flex-[1_1_18rem] items-center justify-center rounded-[2rem] bg-huacatay-oscuro">
-        Mapa de ubicación
+      <div className="min-h-60 flex-[1_1_18rem] overflow-hidden rounded-[2rem] bg-huacatay-oscuro">
+        <Suspense fallback={null}>
+          <LocalMap />
+        </Suspense>
       </div>
     </section>
   );

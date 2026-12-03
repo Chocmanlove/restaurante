@@ -1,5 +1,6 @@
+import { DishPhoto } from "@/shared/components/dish-photo";
 import { formatPrice } from "@/shared/components/dish-price";
-import type { MenuCategory } from "../models/menu.model";
+import type { MenuCategory } from "@/shared/models/menu.model";
 
 export function MenuList({ categories }: { categories: MenuCategory[] }) {
   return (
@@ -18,14 +19,16 @@ export function MenuList({ categories }: { categories: MenuCategory[] }) {
       {categories.map((category) => (
         <section key={category.uuid} id={`c-${category.uuid}`} className="flex flex-col gap-4">
           <h2 className="text-3xl text-huacatay">{category.nombre}</h2>
-          <ul className="flex flex-col gap-4">
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-5">
             {category.platos.map((dish) => (
-              <li key={dish.uuid} className="flex justify-between gap-6 border-b pb-4">
-                <div>
+              <li key={dish.uuid} className="flex flex-col overflow-hidden rounded-3xl bg-white shadow-suave">
+                <DishPhoto src={dish.imagen} alt={dish.nombre} className="aspect-[4/3] w-full" />
+                <div className="flex flex-1 flex-col gap-2 p-5">
                   <h3 className="font-sans text-lg">{dish.nombre}</h3>
                   <p>{dish.descripcion}</p>
+                  <p className="mt-auto font-bold text-aji">{formatPrice(dish.precio)}</p>
+                  {dish.imagen_credito ? <p className="text-xs">Foto: {dish.imagen_credito}</p> : null}
                 </div>
-                <p className="font-bold whitespace-nowrap">{formatPrice(dish.precio)}</p>
               </li>
             ))}
           </ul>

@@ -1,9 +1,9 @@
 import Link from "next/link";
-import type { FeaturedDish } from "../models/featured-dish.model";
+import type { Dish } from "@/shared/models/menu.model";
 import { DishCard } from "./dish-card";
 
 interface FeaturedDishesProps {
-  dishes: FeaturedDish[];
+  dishes: Dish[];
   menuHref: string;
 }
 
@@ -20,7 +20,7 @@ export function FeaturedDishes({ dishes, menuHref }: FeaturedDishesProps) {
       </div>
       <ul className="grid grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] gap-8">
         {dishes.map((dish) => (
-          <li key={dish.id}>
+          <li key={dish.uuid}>
             <DishCard dish={dish} />
           </li>
         ))}

@@ -5,7 +5,8 @@ import type { Role, User } from "@/shared/models/user.model";
 
 const homeByRole: Record<Role, string> = {
   cliente: siteConfig.routes.booking,
-  recepcion: siteConfig.routes.reception,
+  mesero: siteConfig.routes.admin,
+  cocinero: siteConfig.routes.admin,
   administrador: siteConfig.routes.admin,
 };
 

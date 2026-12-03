@@ -3,13 +3,20 @@ import type { Resource, Row } from "./resource.model";
 const nested = (row: Row, key: string) => row[key] as { uuid: string; nombre: string } | undefined;
 const active = { name: "activa", label: "Activa", kind: "boolean" } as const;
 const name = { name: "nombre", label: "Nombre", kind: "text" } as const;
+const column = (label: string, key: string) => ({ label, value: (r: Row) => String(r[key] ?? "") });
+const roles = [
+  { value: "cliente", label: "Cliente" },
+  { value: "mesero", label: "Mesero" },
+  { value: "cocinero", label: "Cocinero" },
+  { value: "administrador", label: "Administrador" },
+];
 
 export const resources: Resource[] = [
   {
     path: "mesas",
     title: "Mesas",
     activeKey: "activa",
-    describe: (r) => `${r.numero} · ${r.sillas} sillas · ${nested(r, "zona")?.nombre}`,
+    columns: [column("Número", "numero"), column("Sillas", "sillas"), { label: "Zona", value: (r) => nested(r, "zona")?.nombre ?? "" }],
     fields: [
       { name: "numero", label: "Número", kind: "text" },
       { name: "sillas", label: "Sillas", kind: "number" },
@@ -21,7 +28,7 @@ export const resources: Resource[] = [
     path: "combinaciones",
     title: "Uniones",
     activeKey: "activa",
-    describe: (r) => `${r.nombre} · ${r.capacidad} personas`,
+    columns: [column("Nombre", "nombre"), column("Personas", "capacidad")],
     fields: [
       name,
       { name: "capacidad", label: "Capacidad", kind: "number" },
@@ -29,12 +36,12 @@ export const resources: Resource[] = [
       active,
     ],
   },
-  { path: "zonas", title: "Zonas", activeKey: "activa", describe: (r) => String(r.nombre), fields: [name, active] },
+  { path: "zonas", title: "Zonas", activeKey: "activa", columns: [column("Nombre", "nombre")], fields: [name, active] },
   {
     path: "turnos",
     title: "Turnos",
     activeKey: "activo",
-    describe: (r) => `${r.nombre} · ${r.hora_inicio} a ${r.hora_ultima_reserva}`,
+    columns: [column("Nombre", "nombre"), column("Primera hora", "hora_inicio"), column("Última hora", "hora_ultima_reserva")],
     fields: [
       name,
       { name: "hora_inicio", label: "Primera hora", kind: "time" },
@@ -46,18 +53,23 @@ export const resources: Resource[] = [
     path: "categorias-platos",
     title: "Categorías",
     activeKey: "activa",
-    describe: (r) => String(r.nombre),
+    columns: [column("Nombre", "nombre"), column("Orden", "orden")],
     fields: [name, { name: "orden", label: "Orden", kind: "number" }, active],
   },
   {
     path: "platos",
     title: "Platos",
     activeKey: "disponible",
-    describe: (r) => `${r.nombre} · ${r.precio === null ? "sin precio" : `S/ ${r.precio}`}`,
+    hasImage: true,
+    columns: [
+      column("Nombre", "nombre"),
+      { label: "Categoría", value: (r) => nested(r, "categoria")?.nombre ?? "" },
+      { label: "Precio", value: (r) => (r.precio === null ? "Sin precio" : `S/ ${Number(r.precio).toFixed(2)}`) },
+    ],
     fields: [
       name,
       { name: "descripcion", label: "Descripción", kind: "text" },
-      { name: "precio", label: "Precio (S/)", kind: "number", optional: true },
+      { name: "precio", label: "Precio (S/)", kind: "number" },
       { name: "categoria_uuid", label: "Categoría", kind: "select", source: { path: "categorias-platos", labelKey: "nombre" }, read: (r) => nested(r, "categoria")?.uuid },
       { name: "disponible", label: "Disponible", kind: "boolean" },
     ],
@@ -65,16 +77,17 @@ export const resources: Resource[] = [
   {
     path: "usuarios",
     title: "Usuarios",
-    describe: (r) => `${r.nombre} · ${r.correo} · ${r.rol}`,
+    columns: [
+      column("Nombre", "nombre"),
+      column("Correo", "correo"),
+      column("Celular", "celular"),
+      { label: "Rol", value: (r) => roles.find((role) => role.value === r.rol)?.label ?? String(r.rol) },
+    ],
     fields: [
       name,
       { name: "correo", label: "Correo", kind: "email" },
       { name: "celular", label: "Celular", kind: "text" },
-      { name: "rol", label: "Rol", kind: "select", options: [
-        { value: "cliente", label: "Cliente" },
-        { value: "recepcion", label: "Recepción" },
-        { value: "administrador", label: "Administrador" },
-      ] },
+      { name: "rol", label: "Rol", kind: "select", options: roles },
       { name: "contrasena", label: "Contraseña (vacía para no cambiarla)", kind: "password", optional: true },
     ],
   },

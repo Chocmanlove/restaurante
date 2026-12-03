@@ -8,11 +8,12 @@ use App\Modules\Reservas\Contracts\ReservaRepositoryInterface;
 use App\Modules\Reservas\Models\Reserva;
 use App\Modules\Reservas\Models\Turno;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
 final class ReservaRepository implements ReservaRepositoryInterface
 {
-    private const RELACIONES = ['turno', 'mesas.zona'];
+    private const RELACIONES = ['turno', 'mesas.zona', 'platos'];
 
     public function __construct(private readonly ConnectionInterface $conexion) {}
 
@@ -48,7 +49,7 @@ final class ReservaRepository implements ReservaRepositoryInterface
             ->exists();
     }
 
-    public function crear(array $datos, array $mesaIds): Reserva
+    public function crear(array $datos, array $mesaIds, array $lineas = []): Reserva
     {
         $reserva = Reserva::query()->create([...$datos, 'activa' => 1]);
 
@@ -59,6 +60,11 @@ final class ReservaRepository implements ReservaRepositoryInterface
             'turno_id' => $datos['turno_id'],
             'activa' => 1,
         ], $mesaIds));
+
+        $this->conexion->table('reserva_plato')->insert(array_map(
+            fn (array $linea) => [...$linea, 'reserva_id' => $reserva->id],
+            $lineas,
+        ));
 
         return $reserva->load(self::RELACIONES);
     }
@@ -98,6 +104,48 @@ final class ReservaRepository implements ReservaRepositoryInterface
         });
 
         return $reserva;
+    }
+
+    public function pendientesDeMesa(int $mesaId, string $desde): EloquentCollection
+    {
+        return Reserva::query()
+            ->whereHas('mesas', fn ($mesas) => $mesas->where('mesas.id', $mesaId))
+            ->where('fecha', '>=', $desde)
+            ->whereIn('estado', ['confirmada', 'llego'])
+            ->orderBy('fecha')->orderBy('hora')
+            ->get();
+    }
+
+    public function moverMesas(Reserva $reserva, array $mesaIds, ?int $combinacionId): Reserva
+    {
+        $this->conexion->transaction(function () use ($reserva, $mesaIds, $combinacionId): void {
+            $this->conexion->table('reserva_mesa')->where('reserva_id', $reserva->id)->delete();
+            $this->conexion->table('reserva_mesa')->insert(array_map(fn (int $mesaId) => [
+                'reserva_id' => $reserva->id,
+                'mesa_id' => $mesaId,
+                'fecha' => $reserva->fecha,
+                'turno_id' => $reserva->turno_id,
+                'activa' => 1,
+            ], $mesaIds));
+            $reserva->forceFill(['combinacion_id' => $combinacionId])->save();
+        });
+
+        return $reserva->load(self::RELACIONES);
+    }
+
+    public function delPeriodo(string $desde, string $hasta): Collection
+    {
+        return Reserva::query()->with(self::RELACIONES)
+            ->whereBetween('fecha', [$desde, $hasta])
+            ->get()->toBase();
+    }
+
+    public function adelantosRetenidos(string $desde, string $hasta): float
+    {
+        return (float) $this->conexion->table('reservas')
+            ->whereBetween('fecha', [$desde, $hasta])
+            ->whereIn('estado_pago', ['pagado', 'retenido'])
+            ->sum('adelanto');
     }
 
     public function resumen(string $desde, string $hasta): array
