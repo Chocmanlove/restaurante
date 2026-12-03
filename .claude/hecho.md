@@ -3,6 +3,15 @@
 Lo terminado, con lo más reciente arriba. Lo pendiente está en [plan.md](plan.md).
 
 ## 2026-12-03
+- El ZIP de Hostinger incluye las fotos base del seeder en `laravel/storage/app/public/imagenes/`;
+  el empaquetador valida su presencia para que `/v1/imagenes/...` no responda 404.
+- Despliegue PHP-only aprobado: Next.js se exporta como sitio estatico en `public_html/`, junto a
+  `laravel/` como carpeta privada. El `index.php` publico carga Laravel desde su carpeta hermana;
+  la web consulta la API en el mismo dominio y no necesita Node.js en Hostinger.
+  `npm run package:hostinger` instala, valida y empaqueta ambas carpetas con `vendor/` de produccion
+  y `.env` privado en `dist/` (ignorado por Git), listo para subir en un solo ZIP sin Composer en el
+  servidor. La contraseña y `APP_KEY` permanecen fuera del repositorio. La subida y verificacion en
+  Hostinger siguen pendientes.
 - Créditos de las fotos ocultos (`siteConfig.showPhotoCredits`); reactivarlos antes de publicar.
 - Plano de mesas: el cliente puede elegir mesa al reservar, el mesero al atender y el
   administrador marca en él las uniones. 41 pruebas del backend en SQLite y MySQL.

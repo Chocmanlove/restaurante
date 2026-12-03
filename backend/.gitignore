@@ -4,6 +4,7 @@
 .env.backup
 .env.production
 .env.ngrok
+.env.hostinger
 .phpactor.json
 .phpunit.result.cache
 /.codex

@@ -1,0 +1,7 @@
+{
+  "name": "restaurante-hostinger",
+  "private": true,
+  "scripts": {
+    "package:hostinger": "npm --prefix frontend ci && npm --prefix frontend run lint && npm --prefix frontend run build && powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/package-hostinger.ps1"
+  }
+}
