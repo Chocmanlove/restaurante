@@ -1,2 +1,7 @@
 *
 !.gitignore
+!/imagenes/
+!/imagenes/*.jpg
+!/imagenes/*.jpeg
+!/imagenes/*.png
+!/imagenes/*.webp
