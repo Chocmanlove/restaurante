@@ -11,6 +11,7 @@ use App\Modules\Reservas\DTOs\Pedido;
 use App\Modules\Reservas\Http\Requests\CrearReservaRequest;
 use App\Modules\Reservas\Mappers\ReservaMapper;
 use App\Modules\Reservas\Services\DisponibilidadService;
+use App\Modules\Reservas\Services\SeleccionMesaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -29,6 +30,18 @@ final class ReservaController
         return ApiResponse::exito(
             $disponibilidad->consultar($datos['fecha'], (int) $datos['personas'], $datos['zona'] ?? null),
         );
+    }
+
+    public function mapa(Request $request, SeleccionMesaService $seleccion): JsonResponse
+    {
+        $datos = $request->validate([
+            'fecha' => ['required', 'date_format:Y-m-d'],
+            'hora' => ['required', 'date_format:H:i'],
+            'personas' => ['required', 'integer', 'between:1,'.config('reservas.maximo_personas')],
+        ]);
+        $turno = $seleccion->turnoDeHora($datos['hora']);
+
+        return ApiResponse::exito($seleccion->mapa($datos['fecha'], $turno->id, (int) $datos['personas'], true));
     }
 
     public function listar(Request $request): JsonResponse

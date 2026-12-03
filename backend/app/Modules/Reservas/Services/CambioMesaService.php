@@ -35,7 +35,7 @@ final class CambioMesaService
             $elegidas = array_map(fn (int $id): Mesa => $mesas[$id], $destino->mesaIds);
 
             return [
-                'clave' => $this->clave($destino),
+                'clave' => implode('+', array_map(fn (Mesa $m) => $m->numero, $elegidas)),
                 'mesas' => array_map(fn (Mesa $m) => $m->numero, $elegidas),
                 'zona' => $elegidas[0]->zona->nombre,
                 'sillas' => array_sum(array_map(fn (Mesa $m) => $m->sillas, $elegidas)),
@@ -47,8 +47,10 @@ final class CambioMesaService
     {
         $reserva = $this->movible($uuid);
 
+        $numeros = $this->inventario->plano()->pluck('numero', 'id');
+
         foreach ($this->opciones($reserva) as $destino) {
-            if ($this->clave($destino) === $clave) {
+            if (implode('+', array_map(fn (int $id) => $numeros[$id], $destino->mesaIds)) === $clave) {
                 try {
                     return $this->reservas->moverMesas($reserva, $destino->mesaIds, $destino->combinacionId);
                 } catch (UniqueConstraintViolationException) {
@@ -136,10 +138,5 @@ final class CambioMesaService
     private function personas(Reserva $reserva): int
     {
         return $reserva->adultos + $reserva->ninos;
-    }
-
-    private function clave(Asignacion $destino): string
-    {
-        return implode('-', $destino->mesaIds);
     }
 }

@@ -209,6 +209,31 @@ final class ReservasTest extends TestCase
             ->assertJsonPath('datos.fuera_de_horario', true);
     }
 
+    public function test_el_cliente_elige_su_mesa_en_el_mapa(): void
+    {
+        $url = '/v1/disponibilidad/mapa?fecha=2026-12-05&hora=13:00&personas=2';
+        $this->assertContains('M4', $this->getJson($url)->assertOk()->json('datos.opciones.*.clave'));
+        $this->assertNotContains('M1+M2', $this->getJson($url)->json('datos.opciones.*.clave'));
+
+        $this->actingAs($this->cliente())->postJson('/v1/reservas', $this->pedido(['adultos' => 2, 'ninos' => 0, 'mesa' => 'M4']))
+            ->assertCreated()->assertJsonPath('datos.mesas', ['M4']);
+        $this->actingAs($this->cliente())->postJson('/v1/reservas', $this->pedido(['adultos' => 2, 'ninos' => 0, 'mesa' => 'M4']))
+            ->assertJsonPath('codigo', 'MESA_NO_DISPONIBLE');
+        $this->postJson('/v1/reservas', $this->pedido(['adultos' => 2, 'ninos' => 0, 'mesa' => 'M1+M2']))
+            ->assertJsonPath('codigo', 'MESA_NO_DISPONIBLE');
+        $this->assertSame('ocupada', collect($this->getJson($url)->json('datos.mesas'))->firstWhere('numero', 'M4')['estado']);
+    }
+
+    public function test_el_mesero_puede_unir_mesas_desde_el_mapa(): void
+    {
+        $this->travelTo('2026-12-01 13:00:00');
+        $this->actingAs(Usuario::factory()->create(['rol' => Rol::Mesero]));
+
+        $this->assertContains('M1+M2', $this->getJson('/v1/recepcion/mapa?personas=2')->json('datos.opciones.*.clave'));
+        $this->postJson('/v1/recepcion/reservas', ['nombre_contacto' => 'Grupo', 'adultos' => 2, 'mesa' => 'M1+M2'])
+            ->assertCreated()->assertJsonPath('datos.mesas', ['M1', 'M2']);
+    }
+
     public function test_no_se_desactiva_una_mesa_con_reservas(): void
     {
         $this->actingAs($this->cliente())->postJson('/v1/reservas', $this->pedido())->assertCreated();

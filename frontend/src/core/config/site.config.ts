@@ -13,6 +13,8 @@ export const siteConfig = {
   ],
   // Deben coincidir con `backend/config/reservas.php`.
   depositPercent: 50,
+  // Ocultos para la presentación local. Las licencias CC BY exigen mostrarlos si la web se publica.
+  showPhotoCredits: false as boolean,
   refundHours: 24,
   routes: {
     home: "/",

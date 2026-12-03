@@ -11,12 +11,12 @@ import { Field } from "@/shared/components/field";
 import { Notice } from "@/shared/components/notice";
 import { applicationSchema, type Application } from "../models/application.schema";
 import { sendApplication } from "../services/application.service";
+import { ApplicationSentDialog } from "./application-sent-dialog";
 import { FilePicker } from "./file-picker";
 
-type Result = { ok: boolean; text: string } | null;
-
 export function ApplicationForm() {
-  const [result, setResult] = useState<Result>(null);
+  const [applicant, setApplicant] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const { register, handleSubmit, reset, control, formState } = useForm<Application>({
     resolver: zodResolver(applicationSchema),
     defaultValues: { nombre: "", apellido: "", telefono: "", mensaje: "" },
@@ -25,13 +25,13 @@ export function ApplicationForm() {
   const files = useWatch({ control, name: "cv" });
 
   const submit = handleSubmit(async (values) => {
-    setResult(null);
+    setError(null);
     try {
       await sendApplication(values);
       reset();
-      setResult({ ok: true, text: "¡Gracias! Recibimos tu postulación." });
+      setApplicant(`${values.nombre} ${values.apellido}`);
     } catch (cause) {
-      setResult({ ok: false, text: errorMessage(cause) });
+      setError(errorMessage(cause));
     }
   });
 
@@ -55,12 +55,13 @@ export function ApplicationForm() {
       <p className="text-base text-muted-foreground">
         Usaremos tus datos y tu CV solo para evaluar tu postulación.
       </p>
-      {result ? <Notice tone={result.ok ? "success" : "error"}>{result.text}</Notice> : null}
+      {error ? <Notice tone="error">{error}</Notice> : null}
       <div>
         <Button type="submit" size="lg" disabled={isSubmitting}>
           {isSubmitting ? "Enviando…" : "Enviar"}
         </Button>
       </div>
+      <ApplicationSentDialog applicant={applicant} onClose={() => setApplicant(null)} />
     </form>
   );
 }

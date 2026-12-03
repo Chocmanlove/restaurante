@@ -6,7 +6,7 @@ function initialValue(field: ResourceField, row: Row | null): string | boolean |
   const value = row ? (field.read ? field.read(row) : row[field.name]) : undefined;
 
   if (field.kind === "boolean") return value === undefined ? true : Boolean(value);
-  if (field.kind === "multiselect") return (value as string[] | undefined) ?? [];
+  if (field.kind === "multiselect" || field.kind === "tablemap") return (value as string[] | undefined) ?? [];
 
   return value === undefined || value === null ? "" : String(value);
 }

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { siteConfig } from "@/core/config/site.config";
 import { DishPhoto } from "@/shared/components/dish-photo";
 import { getSiteImages } from "../services/home-content.service";
 
@@ -17,7 +18,7 @@ async function Photo({ section, alt, className }: SitePhotoProps) {
 async function Credits() {
   const credits = (await getSiteImages()).filter((image) => image.imagen_credito);
 
-  if (credits.length === 0) return null;
+  if (!siteConfig.showPhotoCredits || credits.length === 0) return null;
 
   return (
     <p className="px-[6%] py-4 text-center text-xs">

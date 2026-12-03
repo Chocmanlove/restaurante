@@ -1,4 +1,5 @@
 import { DishPhoto } from "@/shared/components/dish-photo";
+import { siteConfig } from "@/core/config/site.config";
 import { formatPrice } from "@/shared/components/dish-price";
 import type { MenuCategory } from "@/shared/models/menu.model";
 
@@ -27,7 +28,7 @@ export function MenuList({ categories }: { categories: MenuCategory[] }) {
                   <h3 className="font-sans text-lg">{dish.nombre}</h3>
                   <p>{dish.descripcion}</p>
                   <p className="mt-auto font-bold text-aji">{formatPrice(dish.precio)}</p>
-                  {dish.imagen_credito ? <p className="text-xs">Foto: {dish.imagen_credito}</p> : null}
+                  {siteConfig.showPhotoCredits && dish.imagen_credito ? <p className="text-xs">Foto: {dish.imagen_credito}</p> : null}
                 </div>
               </li>
             ))}

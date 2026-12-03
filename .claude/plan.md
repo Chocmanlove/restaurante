@@ -12,6 +12,7 @@ Aquí queda solo lo que falta. Lo terminado se borra y pasa a [hecho.md](hecho.m
 ## Fase 5 — Calidad y despliegue
 - [ ] 5.2 Volver a medir Lighthouse con fotos y mapa, y en el servidor final
 - [ ] 5.3 Elegir hosting (necesita Node.js y PHP 8.3 o superior) y desplegar
+- [ ] 5.5 Antes de publicar: usar fotos propias o volver a mostrar los créditos (`showPhotoCredits`)
 - [ ] 5.4 Al desplegar: configurar proxies de confianza en Laravel (hoy el límite de peticiones
   vería a todos los visitantes con la IP del servidor web), correo SMTP, `APP_DEBUG=false` y HTTPS
 

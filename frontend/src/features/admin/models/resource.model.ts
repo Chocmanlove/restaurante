@@ -1,4 +1,4 @@
-export type FieldKind = "text" | "email" | "number" | "time" | "password" | "boolean" | "select" | "multiselect";
+export type FieldKind = "text" | "email" | "number" | "time" | "password" | "boolean" | "select" | "multiselect" | "tablemap";
 
 export interface Option {
   value: string;

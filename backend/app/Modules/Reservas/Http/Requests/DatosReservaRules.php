@@ -10,6 +10,7 @@ final class DatosReservaRules
     public static function comunes(): array
     {
         return [
+            'mesa' => ['nullable', 'string', 'max:60'],
             'adultos' => ['required', 'integer', 'between:1,50'],
             'ninos' => ['sometimes', 'integer', 'between:0,50'],
             'bebes' => ['sometimes', 'integer', 'between:0,10'],

@@ -35,12 +35,13 @@ final class ReservaService implements ReservaServiceInterface
         private readonly DisponibilidadService $disponibilidad,
         private readonly ConnectionInterface $conexion,
         private readonly CobroSimulado $cobro,
+        private readonly SeleccionMesaService $seleccion,
     ) {}
 
     public function reservar(Usuario $usuario, string $fecha, string $hora, DatosReserva $datos, Pedido $pedido): array
     {
         $this->validarTamano($datos);
-        $turno = $this->turnoDeHora($hora);
+        $turno = $this->seleccion->turnoDeHora($hora);
 
         if (! $this->disponibilidad->dentroDelPlazo($fecha, $hora)) {
             throw new ErrorDominio(ErrorReserva::FueraDePlazo);
@@ -62,19 +63,14 @@ final class ReservaService implements ReservaServiceInterface
     public function registrarSinReserva(string $nombre, ?string $celular, DatosReserva $datos, bool $fueraDeHorario = false): array
     {
         $this->validarTamano($datos);
-        $ahora = now()->format('H:i');
-        $turnos = $this->reservas->turnosActivos();
-        // Fuera de horario se anota en el último turno del día.
-        $turno = $turnos->first(fn (Turno $t) => substr($t->hora_ultima_reserva, 0, 5) >= $ahora)
-            ?? ($fueraDeHorario ? $turnos->last() : null)
-            ?? throw new ErrorDominio(ErrorReserva::FueraDePlazo, 'La atención del día ha finalizado. Marque «Atender fuera de horario» para registrar al cliente.');
+        $turno = $this->seleccion->turnoActual($fueraDeHorario);
 
         return $this->guardar($turno, $datos, [
             'usuario_id' => null,
             'nombre_contacto' => $nombre,
             'celular_contacto' => $celular,
             'fecha' => now()->toDateString(),
-            'hora' => $ahora,
+            'hora' => now()->format('H:i'),
             'estado' => EstadoReserva::Llego,
             'fuera_de_horario' => $fueraDeHorario,
         ]);
@@ -142,15 +138,6 @@ final class ReservaService implements ReservaServiceInterface
         }
     }
 
-    private function turnoDeHora(string $hora): Turno
-    {
-        $intervalo = config('reservas.intervalo_minutos');
-
-        return $this->reservas->turnosActivos()
-            ->first(fn (Turno $turno) => in_array($hora, $turno->horas($intervalo), true))
-            ?? throw new ErrorDominio(ErrorReserva::FueraDePlazo, 'La hora seleccionada no está disponible.');
-    }
-
     /**
      * El índice único de la base evita ocupar dos veces una mesa; si otra reserva se adelanta,
      * se busca una nueva asignación.
@@ -168,8 +155,11 @@ final class ReservaService implements ReservaServiceInterface
 
             try {
                 return $this->conexion->transaction(function () use ($turno, $datos, $base, $zonaId, $lineas): array {
-                    $asignacion = $this->disponibilidad->asignacion($base['fecha'], $turno->id, $datos->personas(), $zonaId)
-                        ?? throw new ErrorDominio(ErrorReserva::SinDisponibilidad);
+                    // Sin mesa elegida, el sistema asigna la más adecuada.
+                    $asignacion = $datos->mesa !== null
+                        ? $this->seleccion->elegida($datos->mesa, $base['fecha'], $turno->id, $datos->personas(), $base['usuario_id'] !== null)
+                        : $this->disponibilidad->asignacion($base['fecha'], $turno->id, $datos->personas(), $zonaId)
+                            ?? throw new ErrorDominio(ErrorReserva::SinDisponibilidad);
 
                     $reserva = $this->reservas->crear([
                         ...$base,

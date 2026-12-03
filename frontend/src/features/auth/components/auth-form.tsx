@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { errorMessage } from "@/core/api/api-error";
 import { Field } from "@/shared/components/field";
 import { Notice } from "@/shared/components/notice";
+import { PasswordInput } from "@/shared/components/password-input";
 
 export interface AuthField<T> {
   name: Path<T>;
@@ -50,9 +51,13 @@ export function AuthForm<T extends FieldValues>(props: AuthFormProps<T>) {
       <h2 className="text-3xl">{title}</h2>
       {fields.map((field) => (
         <Field key={field.name} label={field.label} error={formState.errors[field.name]?.message as string}>
-          {(a11y) => (
-            <Input {...a11y} type={field.type} autoComplete={field.autoComplete} {...register(field.name)} />
-          )}
+          {(a11y) =>
+            field.type === "password" ? (
+              <PasswordInput {...a11y} autoComplete={field.autoComplete} {...register(field.name)} />
+            ) : (
+              <Input {...a11y} type={field.type} autoComplete={field.autoComplete} {...register(field.name)} />
+            )
+          }
         </Field>
       ))}
       {error ? <Notice tone="error">{error}</Notice> : null}

@@ -1,6 +1,7 @@
 import type { Role } from "@/shared/models/user.model";
 import { ReceptionPage } from "@/features/reception/pages/reception-page";
 import { ApplicationList } from "../components/application-list";
+import { AuditLog } from "../components/audit-log";
 import { BookingFeeForm } from "../components/booking-fee-form";
 import { BookingReport } from "../components/booking-report";
 import { DashboardSummary } from "../components/dashboard-summary";
@@ -30,6 +31,7 @@ function crud(path: string, group: string): DashboardSection {
 export const sections: DashboardSection[] = [
   { id: "resumen", label: "Resumen", group: "General", roles: admin, content: <DashboardSummary /> },
   { id: "reportes", label: "Reportes", group: "General", roles: admin, content: <BookingReport /> },
+  { id: "auditoria", label: "Auditoría", group: "General", roles: admin, content: <AuditLog /> },
   { id: "salon", label: "Reservas y salón", group: "Operación", roles: ["administrador", "mesero"], content: <ReceptionPage /> },
   { id: "cocina", label: "Pedidos de cocina", group: "Operación", roles: ["administrador", "cocinero"], content: <KitchenOrders /> },
   { id: "averias", label: "Estado de mesas", group: "Operación", roles: ["administrador", "mesero", "cocinero"], content: <TableFaults /> },

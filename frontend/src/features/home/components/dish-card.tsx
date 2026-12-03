@@ -1,3 +1,4 @@
+import { siteConfig } from "@/core/config/site.config";
 import { DishPhoto } from "@/shared/components/dish-photo";
 import { formatPrice } from "@/shared/components/dish-price";
 import type { Dish } from "@/shared/models/menu.model";
@@ -9,7 +10,7 @@ export function DishCard({ dish }: { dish: Dish }) {
       <h3 className="text-2xl">{dish.nombre}</h3>
       <p>{dish.descripcion}</p>
       <p className="mt-auto rounded-full bg-crema px-5 py-1 font-bold text-aji">{formatPrice(dish.precio)}</p>
-      {dish.imagen_credito ? <p className="text-xs">Foto: {dish.imagen_credito}</p> : null}
+      {siteConfig.showPhotoCredits && dish.imagen_credito ? <p className="text-xs">Foto: {dish.imagen_credito}</p> : null}
     </article>
   );
 }

@@ -11,7 +11,7 @@ export const policies = [
       `Las reservas se realizan con un mínimo de 2 horas y un máximo de ${bookingDays} días de anticipación.`,
       `Cada reserva en línea admite hasta ${maxGuests} personas. Los bebés no ocupan asiento.`,
       "Se permite una reserva activa por cliente en cada fecha y turno.",
-      "El restaurante asigna la mesa. La zona preferida se respeta según disponibilidad.",
+      "Puede elegir su mesa en el plano; si no lo hace, el restaurante asigna una. Las uniones de mesas en línea se ofrecen cuando el grupo no cabe en una sola.",
       "Por razones operativas, el restaurante puede reubicar una reserva en otra mesa.",
     ],
   },

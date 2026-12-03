@@ -17,9 +17,11 @@ import { formatPrice } from "@/shared/components/dish-price";
 import { Field } from "@/shared/components/field";
 import { Notice } from "@/shared/components/notice";
 import { PageSection } from "@/shared/components/page-section";
+import { TableSelector } from "@/shared/components/table-selector";
 import { useApi } from "@/shared/hooks/use-api";
 import type { Booking, Zone } from "@/shared/models/booking.model";
 import type { MenuCategory } from "@/shared/models/menu.model";
+import type { FloorMap } from "@/shared/models/table-map.model";
 import { BookingFieldset } from "../components/booking-fieldset";
 import { DishPicker } from "../components/dish-picker";
 import { HourPicker } from "../components/hour-picker";
@@ -59,6 +61,11 @@ export function BookingPage() {
   const zoneUnavailable = values.zona_preferida !== "" &&
     availability.data?.some((shift) => shift.horas.includes(values.hora) && !shift.zona_disponible);
 
+  const [table, setTable] = useState("");
+  const floor = useApi<FloorMap>(values.fecha && values.hora && hourAvailable ? `/disponibilidad/mapa?fecha=${values.fecha}&hora=${values.hora}&personas=${values.adultos + values.ninos}` : null);
+  // Si cambian la hora o el grupo y la mesa ya no sirve, se descarta.
+  const chosenTable = floor.data?.opciones.some((option) => option.clave === table) ? table : "";
+
   const total = (menu.data ?? []).flatMap((category) => category.platos)
     .reduce((sum, dish) => sum + Math.round((dish.precio ?? 0) * 100) * (quantities[dish.uuid] ?? 0), 0);
   const seats = (values.adultos || 0) + (values.ninos || 0);
@@ -69,13 +76,14 @@ export function BookingPage() {
     setError(null);
     try {
       const platos = Object.entries(preorder ? quantities : {}).filter(([, cantidad]) => cantidad > 0).map(([uuid, cantidad]) => ({ uuid, cantidad }));
-      const body = { ...data, zona_preferida: data.zona_preferida || null, ocasion: data.ocasion || null, platos, pago: { metodo, digitos } };
+      const body = { ...data, zona_preferida: data.zona_preferida || null, ocasion: data.ocasion || null, platos, pago: { metodo, digitos }, mesa: chosenTable || null };
       await apiRequest<Booking>("/reservas", { method: "POST", body });
       form.reset();
       router.push(`${siteConfig.routes.myBookings}?nueva=1`);
     } catch (cause) {
       setError(errorMessage(cause));
       availability.reload();
+      floor.reload();
     }
   });
 
@@ -121,7 +129,12 @@ export function BookingPage() {
           {zoneUnavailable ? <Notice>La zona elegida no tiene disponibilidad; le asignaremos una mesa en otra zona.</Notice> : null}
         </BookingFieldset>
 
-        <BookingFieldset legend="3. Su pedido">
+        <BookingFieldset legend="3. Su mesa (opcional)">
+          {floor.error ? <Notice tone="error">{floor.error}</Notice> : null}
+          {floor.data ? <TableSelector map={floor.data} selected={chosenTable} onSelect={setTable} /> : <p>{floor.loading ? "Cargando el plano…" : "Seleccione una hora para ver el plano del salón."}</p>}
+        </BookingFieldset>
+
+        <BookingFieldset legend="4. Su pedido">
           <OrderModeOptions preorder={preorder} perSeat={settings.data?.adelanto_por_persona ?? null} onChange={setPreorder} />
           {preorder ? (
             <>
@@ -132,7 +145,7 @@ export function BookingPage() {
           ) : null}
         </BookingFieldset>
 
-        <BookingFieldset legend="4. Información adicional (opcional)">
+        <BookingFieldset legend="5. Información adicional (opcional)">
           <Field label="Ocasión">
             {(a11y) => (
               <NativeSelect {...a11y} className="w-full" {...register("ocasion")}>
@@ -155,7 +168,7 @@ export function BookingPage() {
           </Field>
         </BookingFieldset>
 
-        <BookingFieldset legend="5. Pago del adelanto">
+        <BookingFieldset legend="6. Pago del adelanto">
           <p>
             {preorder ? (
               <>Total del pedido: <strong>{formatPrice(total / 100)}</strong> · Monto a pagar ahora ({siteConfig.depositPercent}%): </>

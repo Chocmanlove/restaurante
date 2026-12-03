@@ -13,6 +13,7 @@ Route::middleware(['auth:sanctum', 'rol:administrador'])
     ->put('/admin/ajustes-reserva', [AjusteReservaController::class, 'actualizar']);
 
 Route::get('/disponibilidad', [ReservaController::class, 'disponibilidad']);
+Route::get('/disponibilidad/mapa', [ReservaController::class, 'mapa']);
 
 Route::middleware(['auth:sanctum', 'rol:cliente'])->controller(ReservaController::class)->group(function (): void {
     Route::get('/reservas', 'listar');
@@ -30,6 +31,7 @@ Route::middleware(['auth:sanctum', 'rol:mesero,administrador'])
         Route::post('/reservas', 'registrar');
         Route::patch('/reservas/{uuid}/estado', 'cambiarEstado');
         Route::get('/plano', 'plano');
+        Route::get('/mapa', 'mapa');
         Route::get('/reservas/{uuid}/destinos', 'destinos');
         Route::post('/reservas/{uuid}/mesa', 'cambiarMesa');
     });

@@ -15,6 +15,7 @@ final readonly class DatosReserva
         public bool $movilidadReducida = false,
         public ?string $alergias = null,
         public ?string $comentarios = null,
+        public ?string $mesa = null,
     ) {}
 
     /** @param array<string, mixed> $datos */
@@ -29,6 +30,7 @@ final readonly class DatosReserva
             movilidadReducida: (bool) ($datos['movilidad_reducida'] ?? false),
             alergias: $datos['alergias'] ?? null,
             comentarios: $datos['comentarios'] ?? null,
+            mesa: $datos['mesa'] ?? null,
         );
     }
 

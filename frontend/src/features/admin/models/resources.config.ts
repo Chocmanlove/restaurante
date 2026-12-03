@@ -20,6 +20,8 @@ export const resources: Resource[] = [
     fields: [
       { name: "numero", label: "Número", kind: "text" },
       { name: "sillas", label: "Sillas", kind: "number" },
+      { name: "posicion_x", label: "Columna en el plano (desde 0)", kind: "number" },
+      { name: "posicion_y", label: "Fila en el plano (desde 0)", kind: "number" },
       { name: "zona_uuid", label: "Zona", kind: "select", source: { path: "zonas", labelKey: "nombre" }, read: (r) => nested(r, "zona")?.uuid },
       active,
     ],
@@ -32,7 +34,7 @@ export const resources: Resource[] = [
     fields: [
       name,
       { name: "capacidad", label: "Capacidad", kind: "number" },
-      { name: "mesas", label: "Mesas que se unen", kind: "multiselect", source: { path: "mesas", labelKey: "numero" }, read: (r) => (r.mesas as { uuid: string }[]).map((m) => m.uuid) },
+      { name: "mesas", label: "Toque en el plano las mesas que se unen", kind: "tablemap", read: (r) => (r.mesas as { uuid: string }[]).map((m) => m.uuid) },
       active,
     ],
   },

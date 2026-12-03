@@ -6,6 +6,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Field } from "@/shared/components/field";
 import { useApi } from "@/shared/hooks/use-api";
 import type { Option, ResourceField, Row } from "../models/resource.model";
+import { TableMapField } from "./table-map-field";
 
 interface ResourceInputProps {
   field: ResourceField;
@@ -25,6 +26,8 @@ export function ResourceInput({ field, registration }: ResourceInputProps) {
       </label>
     );
   }
+
+  if (field.kind === "tablemap") return <TableMapField label={field.label} registration={registration} />;
 
   if (field.kind === "multiselect") {
     return (

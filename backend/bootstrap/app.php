@@ -3,6 +3,7 @@
 use App\Core\Errors\ErrorDominio;
 use App\Core\Errors\ExceptionRenderer;
 use App\Core\Http\Middleware\CabecerasSeguridad;
+use App\Core\Http\Middleware\RegistraAuditoria;
 use App\Core\Http\Middleware\RequiereRol;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -19,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
         $middleware->throttleApi();
+        $middleware->appendToGroup('api', RegistraAuditoria::class);
         $middleware->append(CabecerasSeguridad::class);
         $middleware->alias(['rol' => RequiereRol::class]);
     })

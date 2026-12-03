@@ -2,6 +2,15 @@
 
 Lo terminado, con lo más reciente arriba. Lo pendiente está en [plan.md](plan.md).
 
+## 2026-12-03
+- Créditos de las fotos ocultos (`siteConfig.showPhotoCredits`); reactivarlos antes de publicar.
+- Plano de mesas: el cliente puede elegir mesa al reservar, el mesero al atender y el
+  administrador marca en él las uniones. 41 pruebas del backend en SQLite y MySQL.
+- Decisión: elegir mesa es opcional; el cliente solo une mesas si el grupo no cabe en una.
+- Auditoría de cambios, ingresos y descargas de CV (tabla `auditorias`), visible en el panel
+  del administrador. 39 pruebas del backend en SQLite.
+- Postulación: confirmación en ventana emergente. Contraseñas con botón para mostrarlas.
+
 ## 2026-12-02
 - `ReservasDemoSeeder` regenerado: 90 días con picos por día y hora (reemplaza el historial DEMO-).
 - Logo, reportes con indicadores, gráficas y exportación a PDF; resumen con gráficas; casilla de

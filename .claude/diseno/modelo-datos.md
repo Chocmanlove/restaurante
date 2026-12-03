@@ -100,7 +100,7 @@ La tabla `reservas` suma `total`, `adelanto`, `metodo_pago`, `estado_pago` (`pag
 
 1. Personas que ocupan silla = `adultos` + `ninos`, entre 1 y 10.
 2. Cada mesa se reserva una vez por fecha y turno.
-3. Se asigna la mesa libre más pequeña donde entre el grupo.
+3. El cliente o el mesero pueden elegir mesa en el plano; si no, se asigna la mesa libre más pequeña donde entre el grupo.
 4. Si no hay, la unión libre con menos mesas y menos sillas sobrantes.
 5. La zona preferida se respeta si hay espacio; si no, se avisa al cliente.
 6. Al cancelar o no llegar, `activa` pasa a nulo: la mesa se libera y queda el historial.
@@ -116,6 +116,9 @@ Una sola fila: `direccion`, `telefono`, `ubicacion_mapa`.
 
 ### ajustes_reserva · `AjusteReserva`
 Una sola fila: `adelanto_por_persona`. Sin platos, `reservas.total` queda nulo.
+
+### auditorias · `Core/Logging/Auditoria`
+Copia del usuario (id, nombre, correo, rol), `accion`, `referencia`, `exitosa`, `codigo_http`, `detalle` (sin claves ni pagos), `ip`, `creado_en`.
 
 ## Fuera de este modelo
 - **Pagos reales:** el adelanto es simulado; no hay pasarela.

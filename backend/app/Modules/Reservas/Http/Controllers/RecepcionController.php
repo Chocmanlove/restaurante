@@ -12,6 +12,7 @@ use App\Modules\Reservas\Mappers\ReservaMapper;
 use App\Modules\Reservas\Models\EstadoReserva;
 use App\Modules\Reservas\Services\CambioMesaService;
 use App\Modules\Reservas\Services\RecepcionService;
+use App\Modules\Reservas\Services\SeleccionMesaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -55,6 +56,17 @@ final class RecepcionController
         $datos = $request->validate(['destino' => ['required', 'string', 'max:50']]);
 
         return ApiResponse::exito(ReservaMapper::aRespuesta($cambios->cambiar($uuid, $datos['destino'])));
+    }
+
+    public function mapa(Request $request, SeleccionMesaService $seleccion): JsonResponse
+    {
+        $datos = $request->validate([
+            'personas' => ['required', 'integer', 'between:1,50'],
+            'fuera_de_horario' => ['sometimes', 'boolean'],
+        ]);
+        $turno = $seleccion->turnoActual((bool) ($datos['fuera_de_horario'] ?? false));
+
+        return ApiResponse::exito($seleccion->mapa(now()->toDateString(), $turno->id, (int) $datos['personas'], false));
     }
 
     public function plano(Request $request): JsonResponse
