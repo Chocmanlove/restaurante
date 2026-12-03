@@ -47,6 +47,11 @@
             "Composer\\Config::disableProcessTimeout",
             "@php artisan serve --port=8000"
         ],
+        "dev:ngrok": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php -r \"if (!is_readable('.env.ngrok')) { fwrite(STDERR, 'Crea .env.ngrok antes de iniciar este modo.'.PHP_EOL); exit(1); }\"",
+            "@php artisan serve --env=ngrok --host=127.0.0.1 --port=8000"
+        ],
         "test": [
             "@php artisan config:clear --ansi @no_additional_args",
             "@php artisan test"

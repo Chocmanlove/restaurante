@@ -7,6 +7,28 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Modo ngrok
+
+`composer dev` carga `.env` para desarrollo local. `composer dev:ngrok` carga `.env.ngrok`.
+
+Para preparar el modo ngrok en otra instalación, copia `.env` a `.env.ngrok` para conservar la clave de Laravel y la conexión a la base de datos. Configura estas variables con el dominio de tu túnel:
+
+```dotenv
+APP_ENV=ngrok
+APP_DEBUG=false
+FRONTEND_URL=https://tu-dominio.ngrok-free.dev
+SANCTUM_STATEFUL_DOMAINS=localhost:3000,127.0.0.1:3000,tu-dominio.ngrok-free.dev
+SESSION_DOMAIN=null
+```
+
+Detén el backend local si usa el puerto 8000. Si habías cacheado la configuración de Laravel, ejecuta `php artisan config:clear` antes de cambiar de modo. Inicia cada proceso en una terminal:
+
+1. En `backend`, ejecuta `composer dev:ngrok`.
+2. En `frontend`, ejecuta `npm run dev`.
+3. Ejecuta `ngrok http http://localhost:3000` y abre la URL HTTPS que muestra ngrok.
+
+Next.js reenvía `/v1` y `/sanctum` a Laravel en el puerto 8000. Si cambia el dominio del túnel, actualiza `FRONTEND_URL` y `SANCTUM_STATEFUL_DOMAINS` en `.env.ngrok`.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
