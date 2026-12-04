@@ -43,7 +43,8 @@ iguales: `/`, `/carta/`, `/ingresar/`, etc. El navegador consulta la API en el m
 
 1. Haz una copia de seguridad de la base de datos, el `.env` actual y `storage/`.
 2. Antes de generar el ZIP, comprueba que `backend/.env.hostinger` tenga los datos de MySQL
-   correctos. El empaquetador establece `DB_CONNECTION=mysql`, `APP_ENV=production`,
+   correctos. Para este hosting, `DB_HOST=localhost`. El empaquetador establece
+   `DB_CONNECTION=mysql`, `APP_ENV=production`,
    `APP_DEBUG=false`, el dominio y los ajustes de Sanctum. Si falta `APP_KEY`, genera una al
    empaquetar y la conserva en el archivo local ignorado para siguientes paquetes.
 3. Sube **un solo ZIP** a la carpeta que contiene `public_html/` (por ejemplo, la carpeta del

@@ -1,3 +1,7 @@
+param(
+    [string] $ZipFileName = "restaurante-hostinger-produccion.zip"
+)
+
 $ErrorActionPreference = "Stop"
 
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
@@ -5,7 +9,11 @@ $backendRoot = Join-Path $repoRoot "backend"
 $backendPublicRoot = Join-Path $backendRoot "public"
 $exportRoot = Join-Path $repoRoot "frontend\out"
 $distRoot = Join-Path $repoRoot "dist"
-$zipPath = Join-Path $distRoot "restaurante-hostinger-produccion.zip"
+if ([System.IO.Path]::GetFileName($ZipFileName) -ne $ZipFileName `
+    -or $ZipFileName -notmatch '^[A-Za-z0-9._-]+\.zip$') {
+    throw "ZipFileName debe ser un nombre de archivo .zip, sin directorios."
+}
+$zipPath = Join-Path $distRoot $ZipFileName
 $deploymentEnvPath = Join-Path $backendRoot ".env.hostinger"
 
 function Get-EnvValue([string] $content, [string] $name) {

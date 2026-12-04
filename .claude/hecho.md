@@ -3,6 +3,8 @@
 Lo terminado, con lo más reciente arriba. Lo pendiente está en [plan.md](plan.md).
 
 ## 2026-12-03
+- `DB_HOST=localhost` sincronizado en la configuración de despliegue; comprobados `/v1/carta`,
+  `/v1/datos-local` y `/v1/imagenes/portada.jpg` respondiendo correctamente en producción.
 - El ZIP de Hostinger incluye las fotos base del seeder en `laravel/storage/app/public/imagenes/`;
   el empaquetador valida su presencia para que `/v1/imagenes/...` no responda 404.
 - Despliegue PHP-only aprobado: Next.js se exporta como sitio estatico en `public_html/`, junto a
