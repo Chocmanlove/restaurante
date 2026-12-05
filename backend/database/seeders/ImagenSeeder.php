@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Storage;
 /** Fotos con licencia libre guardadas en `database/seeders/imagenes`; ver `creditos.json`. */
 class ImagenSeeder extends Seeder
 {
-    private const SECCIONES = ['portada' => 'Portada del inicio', 'historia' => 'Nuestra historia'];
+    private const SECCIONES = ['portada' => 'Portada del inicio', 'historia' => 'Nuestra historia', 'equipo' => 'Únete al equipo'];
 
     public function run(): void
     {
@@ -33,7 +33,7 @@ class ImagenSeeder extends Seeder
     /**
      * No reemplaza las fotos que el administrador ya haya subido.
      *
-     * @param  array{archivo: string, credito: string}|null  $foto
+     * @param  array{archivo: string, credito: string|null}|null  $foto
      */
     private function asignar(Model $modelo, ?array $foto): void
     {

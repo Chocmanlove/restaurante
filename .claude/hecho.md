@@ -2,6 +2,13 @@
 
 Lo terminado, con lo más reciente arriba. Lo pendiente está en [plan.md](plan.md).
 
+## 2026-12-05
+- Panel: crear y editar registros se abre en una ventana emergente, no encima de la tabla.
+- Foto en la tarjeta "Únete al equipo" del inicio (imagen del sitio `equipo`). Falta confirmar
+  su licencia antes de publicar.
+- `npm run dev` vuelve a reenviar `/v1` y `/sanctum` a Laravel; la exportación estática se aplica
+  solo fuera de desarrollo.
+
 ## 2026-12-03
 - `DB_HOST=localhost` sincronizado en la configuración de despliegue; comprobados `/v1/carta`,
   `/v1/datos-local` y `/v1/imagenes/portada.jpg` respondiendo correctamente en producción.

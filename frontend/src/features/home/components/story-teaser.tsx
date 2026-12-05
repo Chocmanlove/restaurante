@@ -21,6 +21,7 @@ export function StoryTeaser({ foundedIn, aboutHref, careersHref }: StoryTeaserPr
         </div>
       </article>
       <article className="flex flex-col items-start gap-4 rounded-[2rem] bg-amarillo p-9">
+        <SitePhoto section="equipo" alt="Cocineros emplatando en la cocina" className="aspect-video w-full rounded-3xl" />
         <h2 className="text-3xl">Únete al equipo</h2>
         <p>¿Te apasiona la gastronomía y atender con calidez? Queremos conocerte.</p>
         <div className="mt-auto">
